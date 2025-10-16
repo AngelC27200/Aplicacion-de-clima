@@ -1,0 +1,130 @@
+import { Menu, Search, MapPin, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import type { CitySearch } from "@shared/schema";
+import { cities } from "@/data/weatherData";
+
+interface HeaderProps {
+  onCitySelect: (cityKey: string) => void;
+  onLoginClick: () => void;
+}
+
+export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showResults, setShowResults] = useState(false);
+
+  const filteredCities = cities.filter(
+    (city) =>
+      city.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      city.country.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleCityClick = (cityKey: string) => {
+    onCitySelect(cityKey);
+    setSearchQuery("");
+    setShowResults(false);
+    setSearchOpen(false);
+  };
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center justify-between px-4">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            data-testid="button-menu"
+            className="md:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">
+              <span className="text-foreground">i</span>
+              <span className="text-primary">Weather</span>
+            </h1>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {!searchOpen && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSearchOpen(true)}
+              data-testid="button-search-open"
+              className="md:hidden"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
+          )}
+
+          <div className={`relative ${searchOpen ? "block" : "hidden md:block"}`}>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Buscar ciudad..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowResults(true);
+                }}
+                onFocus={() => setShowResults(true)}
+                className="w-64 pl-9 pr-9"
+                data-testid="input-search"
+              />
+              {searchOpen && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 md:hidden h-9 w-9"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                    setShowResults(false);
+                  }}
+                  data-testid="button-search-close"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+
+            {showResults && searchQuery && filteredCities.length > 0 && (
+              <div className="absolute top-full mt-2 w-full rounded-lg border bg-popover shadow-lg">
+                <div className="max-h-64 overflow-y-auto p-2">
+                  {filteredCities.map((city) => (
+                    <button
+                      key={city.key}
+                      onClick={() => handleCityClick(city.key)}
+                      className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover-elevate active-elevate-2"
+                      data-testid={`search-result-${city.key}`}
+                    >
+                      <MapPin className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="font-medium text-sm">{city.city}</div>
+                        <div className="text-xs text-muted-foreground">{city.country}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Button
+            variant="outline"
+            onClick={onLoginClick}
+            data-testid="button-login"
+          >
+            Login
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

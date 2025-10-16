@@ -1,0 +1,55 @@
+import { z } from "zod";
+
+export const weatherConditionSchema = z.enum([
+  "clear",
+  "partly_cloudy",
+  "cloudy",
+  "rainy",
+  "stormy",
+  "snowy"
+]);
+
+export const hourlyDataSchema = z.object({
+  time: z.string(),
+  temperature: z.number(),
+  condition: weatherConditionSchema,
+});
+
+export const dailyForecastSchema = z.object({
+  day: z.string(),
+  condition: weatherConditionSchema,
+  high: z.number(),
+  low: z.number(),
+});
+
+export const weatherDataSchema = z.object({
+  city: z.string(),
+  country: z.string(),
+  currentTemp: z.number(),
+  feelsLike: z.number(),
+  high: z.number(),
+  low: z.number(),
+  condition: weatherConditionSchema,
+  description: z.string(),
+  humidity: z.number(),
+  pressure: z.number(),
+  windSpeed: z.number(),
+  windDirection: z.string(),
+  uvIndex: z.number(),
+  uvLevel: z.enum(["Bajo", "Moderado", "Fuerte", "Muy Fuerte", "Extremo"]),
+  hourlyForecast: z.array(hourlyDataSchema),
+  dailyForecast: z.array(dailyForecastSchema),
+});
+
+export type WeatherCondition = z.infer<typeof weatherConditionSchema>;
+export type HourlyData = z.infer<typeof hourlyDataSchema>;
+export type DailyForecast = z.infer<typeof dailyForecastSchema>;
+export type WeatherData = z.infer<typeof weatherDataSchema>;
+
+export const citySearchSchema = z.object({
+  city: z.string(),
+  country: z.string(),
+  key: z.string(),
+});
+
+export type CitySearch = z.infer<typeof citySearchSchema>;
