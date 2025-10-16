@@ -19,7 +19,7 @@ export function WeatherInfo({ weather }: WeatherInfoProps) {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Card className="p-6">
+      <Card className="p-6 transition-all duration-200 hover:shadow-md">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-medium text-muted-foreground">UV</h4>
           <Sun className="h-5 w-5 text-muted-foreground" />
@@ -40,7 +40,7 @@ export function WeatherInfo({ weather }: WeatherInfoProps) {
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-6 transition-all duration-200 hover:shadow-md">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-medium text-muted-foreground">Humedad</h4>
           <Droplets className="h-5 w-5 text-muted-foreground" />
@@ -53,7 +53,7 @@ export function WeatherInfo({ weather }: WeatherInfoProps) {
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-6 transition-all duration-200 hover:shadow-md">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-medium text-muted-foreground">Presión</h4>
           <Gauge className="h-5 w-5 text-muted-foreground" />
@@ -69,7 +69,7 @@ export function WeatherInfo({ weather }: WeatherInfoProps) {
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-6 transition-all duration-200 hover:shadow-md">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-medium text-muted-foreground">Viento</h4>
           <Wind className="h-5 w-5 text-muted-foreground" />

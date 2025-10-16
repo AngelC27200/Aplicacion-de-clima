@@ -11,6 +11,11 @@ export default function Home() {
   const [selectedCity, setSelectedCity] = useState("veracruz-mx");
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
+  const handleCityChange = (cityKey: string) => {
+    setSelectedCity(cityKey);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const currentWeather = weatherDatabase[selectedCity];
 
   if (!currentWeather) {
@@ -20,7 +25,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <Header
-        onCitySelect={setSelectedCity}
+        onCitySelect={handleCityChange}
         onLoginClick={() => setLoginModalOpen(true)}
       />
 

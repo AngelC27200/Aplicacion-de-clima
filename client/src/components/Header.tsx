@@ -1,9 +1,10 @@
 import { Menu, Search, MapPin, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { CitySearch } from "@shared/schema";
 import { cities } from "@/data/weatherData";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface HeaderProps {
   onCitySelect: (cityKey: string) => void;
@@ -14,6 +15,18 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowResults(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const filteredCities = cities.filter(
     (city) =>
@@ -50,6 +63,8 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
+          
           {!searchOpen && (
             <Button
               variant="ghost"
@@ -62,7 +77,7 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
             </Button>
           )}
 
-          <div className={`relative ${searchOpen ? "block" : "hidden md:block"}`}>
+          <div ref={searchRef} className={`relative ${searchOpen ? "block" : "hidden md:block"}`}>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -95,7 +110,7 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
             </div>
 
             {showResults && searchQuery && filteredCities.length > 0 && (
-              <div className="absolute top-full mt-2 w-full rounded-lg border bg-popover shadow-lg">
+              <div className="absolute top-full mt-2 w-full rounded-lg border bg-popover shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="max-h-64 overflow-y-auto p-2">
                   {filteredCities.map((city) => (
                     <button

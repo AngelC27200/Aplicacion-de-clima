@@ -8,7 +8,7 @@ interface WeatherHeroProps {
 
 export function WeatherHero({ weather }: WeatherHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-blue-600 p-8 md:p-12 text-white">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-blue-600 p-8 md:p-12 text-white transition-all duration-300 hover:shadow-xl">
       <div className="absolute inset-0 bg-black/10"></div>
       
       <div className="relative z-10">

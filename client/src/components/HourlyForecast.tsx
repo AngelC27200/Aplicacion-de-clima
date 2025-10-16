@@ -17,7 +17,7 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
   };
 
   return (
-    <Card className="p-6">
+    <Card className="p-6 transition-all duration-200 hover:shadow-md">
       <h3 className="text-lg font-semibold mb-4">Pronóstico de 24 horas</h3>
       <div className="relative h-64">
         <svg className="w-full h-full" preserveAspectRatio="none">
