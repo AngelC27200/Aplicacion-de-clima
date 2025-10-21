@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useSettings } from "@/contexts/SettingsContext";
+import { translations } from "@/lib/translations";
 
 interface LoginModalProps {
   open: boolean;
@@ -14,6 +16,8 @@ interface LoginModalProps {
 }
 
 export function LoginModal({ open, onOpenChange }: LoginModalProps) {
+  const { language } = useSettings();
+  const t = translations[language];
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,8 +33,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     },
     onSuccess: (data) => {
       toast({
-        title: "¡Bienvenido!",
-        description: `Sesión iniciada como ${data.user.email}`,
+        title: t.loginSuccess,
+        description: `${t.loginSuccessDesc} ${data.user.email}`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       onOpenChange(false);
@@ -38,8 +42,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     },
     onError: (error: any) => {
       toast({
-        title: "Error al iniciar sesión",
-        description: error.message || "Credenciales inválidas",
+        title: t.loginError,
+        description: error.message || t.invalidCredentials,
         variant: "destructive",
       });
     },
@@ -52,8 +56,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     },
     onSuccess: () => {
       toast({
-        title: "¡Cuenta creada!",
-        description: "Ahora puedes iniciar sesión con tus credenciales",
+        title: t.registerSuccess,
+        description: t.registerSuccessDesc,
       });
       setActiveTab("login");
       setPassword("");
@@ -61,8 +65,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     },
     onError: (error: any) => {
       toast({
-        title: "Error al registrarse",
-        description: error.message || "No se pudo crear la cuenta",
+        title: t.registerError,
+        description: error.message || t.couldNotCreateAccount,
         variant: "destructive",
       });
     },
@@ -79,8 +83,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     e.preventDefault();
     if (!email || !password) {
       toast({
-        title: "Campos requeridos",
-        description: "Por favor completa todos los campos",
+        title: t.requiredFields,
+        description: t.fillAllFields,
         variant: "destructive",
       });
       return;
@@ -93,8 +97,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     
     if (!email || !password) {
       toast({
-        title: "Campos requeridos",
-        description: "Email y contraseña son obligatorios",
+        title: t.requiredFields,
+        description: t.emailPasswordRequired,
         variant: "destructive",
       });
       return;
@@ -102,8 +106,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
 
     if (password.length < 6) {
       toast({
-        title: "Contraseña débil",
-        description: "La contraseña debe tener al menos 6 caracteres",
+        title: t.weakPassword,
+        description: t.passwordMinLength,
         variant: "destructive",
       });
       return;
@@ -111,8 +115,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
 
     if (password !== confirmPassword) {
       toast({
-        title: "Contraseñas no coinciden",
-        description: "Por favor verifica que las contraseñas sean iguales",
+        title: t.passwordMismatch,
+        description: t.passwordMismatch,
         variant: "destructive",
       });
       return;
@@ -123,8 +127,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
 
   const handleForgotPassword = () => {
     toast({
-      title: "Recuperar contraseña",
-      description: "Esta funcionalidad estará disponible próximamente. Contacta al administrador.",
+      title: t.forgotPasswordTitle,
+      description: t.forgotPasswordMessage,
     });
   };
 
@@ -132,26 +136,26 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md" data-testid="modal-login">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Bienvenido a iWeather</DialogTitle>
+          <DialogTitle className="text-2xl">{t.welcomeToIWeather}</DialogTitle>
           <DialogDescription>
-            Inicia sesión o crea una cuenta para acceder a todas las funciones
+            {t.loginModalDescription}
           </DialogDescription>
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "register")} className="mt-4">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login" data-testid="tab-login">Iniciar Sesión</TabsTrigger>
-            <TabsTrigger value="register" data-testid="tab-register">Registrarse</TabsTrigger>
+            <TabsTrigger value="login" data-testid="tab-login">{t.loginTab}</TabsTrigger>
+            <TabsTrigger value="register" data-testid="tab-register">{t.registerTab}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login" className="mt-4">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="login-email">Correo electrónico</Label>
+                <Label htmlFor="login-email">{t.email}</Label>
                 <Input
                   id="login-email"
                   type="email"
-                  placeholder="tu@email.com"
+                  placeholder={t.emailPlaceholder}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -161,14 +165,14 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="login-password">Contraseña</Label>
+                  <Label htmlFor="login-password">{t.password}</Label>
                   <button
                     type="button"
                     onClick={handleForgotPassword}
                     className="text-xs text-primary hover:underline"
                     data-testid="link-forgot-password"
                   >
-                    ¿Olvidaste tu contraseña?
+                    {t.forgotPassword}
                   </button>
                 </div>
                 <Input
@@ -189,7 +193,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                   disabled={loginMutation.isPending}
                   data-testid="button-submit-login"
                 >
-                  {loginMutation.isPending ? "Iniciando sesión..." : "Iniciar Sesión"}
+                  {loginMutation.isPending ? t.loggingIn : t.loginButton}
                 </Button>
                 <Button
                   type="button"
@@ -201,7 +205,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                   }}
                   data-testid="button-cancel-login"
                 >
-                  Cancelar
+                  {t.cancel}
                 </Button>
               </div>
             </form>
@@ -210,11 +214,11 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
           <TabsContent value="register" className="mt-4">
             <form onSubmit={handleRegister} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="register-nombre">Nombre (opcional)</Label>
+                <Label htmlFor="register-nombre">{t.name} {t.nameOptional}</Label>
                 <Input
                   id="register-nombre"
                   type="text"
-                  placeholder="Tu nombre"
+                  placeholder={t.namePlaceholder}
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
                   autoComplete="name"
@@ -222,11 +226,11 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="register-email">Correo electrónico</Label>
+                <Label htmlFor="register-email">{t.email}</Label>
                 <Input
                   id="register-email"
                   type="email"
-                  placeholder="tu@email.com"
+                  placeholder={t.emailPlaceholder}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -235,11 +239,11 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="register-password">Contraseña</Label>
+                <Label htmlFor="register-password">{t.password}</Label>
                 <Input
                   id="register-password"
                   type="password"
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder={t.passwordMinPlaceholder}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -248,11 +252,11 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="register-confirm-password">Confirmar contraseña</Label>
+                <Label htmlFor="register-confirm-password">{t.confirmPassword}</Label>
                 <Input
                   id="register-confirm-password"
                   type="password"
-                  placeholder="Repite tu contraseña"
+                  placeholder={t.repeatPasswordPlaceholder}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -267,7 +271,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                   disabled={registerMutation.isPending}
                   data-testid="button-submit-register"
                 >
-                  {registerMutation.isPending ? "Creando cuenta..." : "Crear Cuenta"}
+                  {registerMutation.isPending ? t.creatingAccount : t.registerButton}
                 </Button>
                 <Button
                   type="button"
@@ -279,7 +283,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                   }}
                   data-testid="button-cancel-register"
                 >
-                  Cancelar
+                  {t.cancel}
                 </Button>
               </div>
             </form>

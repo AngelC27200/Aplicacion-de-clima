@@ -56,6 +56,14 @@ export const translations = {
     registerSuccess: "¡Cuenta creada!",
     registerSuccessDesc: "Ahora puedes iniciar sesión con tus credenciales",
     passwordMismatch: "Las contraseñas no coinciden",
+    loginModalDescription: "Inicia sesión o crea una cuenta para acceder a todas las funciones",
+    loggingIn: "Iniciando sesión...",
+    creatingAccount: "Creando cuenta...",
+    emailPlaceholder: "tu@email.com",
+    namePlaceholder: "Tu nombre",
+    passwordMinPlaceholder: "Mínimo 6 caracteres",
+    repeatPasswordPlaceholder: "Repite tu contraseña",
+    nameOptional: "(opcional)",
     
     // Settings Sheet
     settingsTitle: "Configuración",
@@ -72,6 +80,26 @@ export const translations = {
     close: "Cerrar",
     addToFavorites: "Agregar a favoritos",
     removeFromFavorites: "Quitar de favoritos",
+    
+    // Errors and validation
+    requiredFields: "Campos requeridos",
+    fillAllFields: "Por favor completa todos los campos",
+    emailPasswordRequired: "Email y contraseña son obligatorios",
+    weakPassword: "Contraseña débil",
+    passwordMinLength: "La contraseña debe tener al menos 6 caracteres",
+    loginError: "Error al iniciar sesión",
+    invalidCredentials: "Credenciales inválidas",
+    registerError: "Error al registrarse",
+    couldNotCreateAccount: "No se pudo crear la cuenta",
+    forgotPasswordTitle: "Recuperar contraseña",
+    forgotPasswordMessage: "Funcionalidad en desarrollo",
+    errorLoadingWeather: "Error al cargar el clima",
+    tryAgainLater: "Por favor, intenta de nuevo más tarde",
+    geolocationNotAvailable: "Geolocalización no disponible",
+    browserNotSupported: "Tu navegador no soporta geolocalización",
+    locationError: "No se pudo obtener tu ubicación",
+    showingDefaultCity: "Mostrando clima de Veracruz",
+    customizeExperience: "Personaliza tu experiencia de iWeather",
   },
   en: {
     // Header
@@ -130,6 +158,14 @@ export const translations = {
     registerSuccess: "Account created!",
     registerSuccessDesc: "You can now login with your credentials",
     passwordMismatch: "Passwords do not match",
+    loginModalDescription: "Login or create an account to access all features",
+    loggingIn: "Logging in...",
+    creatingAccount: "Creating account...",
+    emailPlaceholder: "your@email.com",
+    namePlaceholder: "Your name",
+    passwordMinPlaceholder: "Minimum 6 characters",
+    repeatPasswordPlaceholder: "Repeat your password",
+    nameOptional: "(optional)",
     
     // Settings Sheet
     settingsTitle: "Settings",
@@ -146,6 +182,26 @@ export const translations = {
     close: "Close",
     addToFavorites: "Add to favorites",
     removeFromFavorites: "Remove from favorites",
+    
+    // Errors and validation
+    requiredFields: "Required fields",
+    fillAllFields: "Please fill all fields",
+    emailPasswordRequired: "Email and password are required",
+    weakPassword: "Weak password",
+    passwordMinLength: "Password must be at least 6 characters",
+    loginError: "Login error",
+    invalidCredentials: "Invalid credentials",
+    registerError: "Registration error",
+    couldNotCreateAccount: "Could not create account",
+    forgotPasswordTitle: "Recover password",
+    forgotPasswordMessage: "Feature in development",
+    errorLoadingWeather: "Error loading weather",
+    tryAgainLater: "Please try again later",
+    geolocationNotAvailable: "Geolocation not available",
+    browserNotSupported: "Your browser does not support geolocation",
+    locationError: "Could not get your location",
+    showingDefaultCity: "Showing weather for Veracruz",
+    customizeExperience: "Customize your iWeather experience",
   },
 };
 

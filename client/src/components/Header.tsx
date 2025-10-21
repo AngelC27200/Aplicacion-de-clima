@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useFavorites } from "@/hooks/use-favorites";
+import { useSettings } from "@/contexts/SettingsContext";
+import { translations } from "@/lib/translations";
 
 interface HeaderProps {
   onCitySelect: (cityName: string) => void;
@@ -24,6 +26,8 @@ interface HeaderProps {
 
 export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLocation }: HeaderProps) {
   const { favorites } = useFavorites();
+  const { language } = useSettings();
+  const t = translations[language];
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
@@ -82,7 +86,7 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
             size="icon"
             onClick={onSettingsClick}
             data-testid="button-settings"
-            title="Configuración"
+            title={t.settings}
           >
             <Settings className="h-5 w-5" />
           </Button>
@@ -93,7 +97,7 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
               size="icon"
               onClick={onUseMyLocation}
               data-testid="button-my-location"
-              title="Usar mi ubicación"
+              title={t.myLocation}
             >
               <Crosshair className="h-5 w-5" />
             </Button>
@@ -105,17 +109,17 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
                 variant="ghost"
                 size="icon"
                 data-testid="button-favorites"
-                title="Ciudades favoritas"
+                title={t.favorites}
               >
                 <Star className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>Ciudades Favoritas</DropdownMenuLabel>
+              <DropdownMenuLabel>{t.favorites}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {favorites.length === 0 ? (
                 <div className="px-2 py-6 text-center text-sm text-muted-foreground">
-                  No hay ciudades favoritas
+                  {t.noFavorites}
                 </div>
               ) : (
                 favorites.map((fav) => (
@@ -152,7 +156,7 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Buscar ciudad..."
+                placeholder={t.searchCity}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -206,7 +210,7 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
             onClick={onLoginClick}
             data-testid="button-login"
           >
-            Login
+            {t.login}
           </Button>
         </div>
       </div>

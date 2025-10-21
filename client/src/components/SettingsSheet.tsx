@@ -60,10 +60,7 @@ export function SettingsSheet({
             {t.settingsTitle}
           </SheetTitle>
           <SheetDescription>
-            {language === "es" 
-              ? "Personaliza tu experiencia de iWeather"
-              : "Customize your iWeather experience"
-            }
+            {t.customizeExperience}
           </SheetDescription>
         </SheetHeader>
 

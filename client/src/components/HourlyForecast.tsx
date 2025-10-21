@@ -2,6 +2,9 @@ import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Cloud, CloudRain, Sun, CloudSnow, CloudDrizzle, CloudLightning } from "lucide-react";
 import type { HourlyData, WeatherCondition } from "@shared/schema";
+import { useSettings } from "@/contexts/SettingsContext";
+import { translations } from "@/lib/translations";
+import { convertTemperature, convertSpeed, getTemperatureUnit, getSpeedUnit } from "@/lib/units";
 
 interface HourlyForecastProps {
   hourlyData: HourlyData[];
@@ -29,6 +32,11 @@ function getWeatherIcon(condition: WeatherCondition, size: number = 20) {
 }
 
 export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
+  const { units, language } = useSettings();
+  const t = translations[language];
+  const tempUnit = getTemperatureUnit(units);
+  const speedUnit = getSpeedUnit(units);
+  
   const maxTemp = Math.max(...hourlyData.map((d) => d.temperature));
   const minTemp = Math.min(...hourlyData.map((d) => d.temperature));
   const tempRange = maxTemp - minTemp || 1;
@@ -46,7 +54,7 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
 
   return (
     <Card className="p-6 transition-all duration-200 hover:shadow-md">
-      <h3 className="text-lg font-semibold mb-6">Pronóstico de 24 horas</h3>
+      <h3 className="text-lg font-semibold mb-6">{t.hourlyForecast}</h3>
       
       <div className="relative">
         <div className="overflow-x-auto pb-4 pt-6 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
@@ -124,13 +132,13 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
                             <div className="font-semibold text-base">{d.time}</div>
                             <div className="flex items-center gap-2">
                               {getWeatherIcon(d.condition, 16)}
-                              <span>{Math.round(d.temperature)}°C</span>
+                              <span>{Math.round(convertTemperature(d.temperature, units))}{tempUnit}</span>
                             </div>
                             <div className="text-muted-foreground space-y-0.5">
-                              <div>Sensación: {Math.round(d.feelsLike)}°C</div>
-                              <div>Lluvia: {Math.round(d.precipitation)}%</div>
-                              <div>Viento: {d.windSpeed} km/h</div>
-                              <div>Humedad: {d.humidity}%</div>
+                              <div>{t.feelsLike}: {Math.round(convertTemperature(d.feelsLike, units))}{tempUnit}</div>
+                              <div>{t.precipitation}: {Math.round(d.precipitation)}%</div>
+                              <div>{t.wind}: {Math.round(convertSpeed(d.windSpeed, units))} {speedUnit}</div>
+                              <div>{t.humidity}: {d.humidity}%</div>
                             </div>
                           </div>
                         </TooltipContent>
@@ -191,26 +199,29 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
 
             {/* Temperature labels at top */}
             <div className="absolute top-0 left-0 right-0 flex justify-between px-2 pb-2">
-              {hourlyData.map((d, i) => (
-                <div
-                  key={i}
-                  className="flex-1 text-center text-sm font-semibold whitespace-nowrap"
-                  style={{
-                    maxWidth: `${100 / hourlyData.length}%`,
-                    color: getColor(d.temperature),
-                  }}
-                  data-testid={`hourly-temp-${i}`}
-                >
-                  {Math.round(d.temperature)}°
-                </div>
-              ))}
+              {hourlyData.map((d, i) => {
+                const displayTemp = convertTemperature(d.temperature, units);
+                return (
+                  <div
+                    key={i}
+                    className="flex-1 text-center text-sm font-semibold whitespace-nowrap"
+                    style={{
+                      maxWidth: `${100 / hourlyData.length}%`,
+                      color: getColor(d.temperature),
+                    }}
+                    data-testid={`hourly-temp-${i}`}
+                  >
+                    {Math.round(displayTemp)}°
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
         
         {/* Scroll indicator */}
         <div className="text-xs text-center text-muted-foreground mt-2">
-          ← Desliza para ver todas las horas →
+          {t.scrollHint}
         </div>
       </div>
     </Card>

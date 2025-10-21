@@ -11,8 +11,12 @@ import { WeatherAlerts } from "@/components/WeatherAlerts";
 import type { WeatherData } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { useSettings } from "@/contexts/SettingsContext";
+import { translations } from "@/lib/translations";
 
 export default function Home() {
+  const { language } = useSettings();
+  const t = translations[language];
   const [cityQuery, setCityQuery] = useState<string>("Veracruz");
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
@@ -34,8 +38,8 @@ export default function Home() {
   const requestUserLocation = () => {
     if (!navigator.geolocation) {
       toast({
-        title: "Geolocalización no disponible",
-        description: "Tu navegador no soporta geolocalización",
+        title: t.geolocationNotAvailable,
+        description: t.browserNotSupported,
         variant: "destructive",
       });
       return;
@@ -54,8 +58,8 @@ export default function Home() {
         console.error("Geolocation error:", error);
         setIsGettingLocation(false);
         toast({
-          title: "No se pudo obtener tu ubicación",
-          description: "Mostrando clima de Veracruz",
+          title: t.locationError,
+          description: t.showingDefaultCity,
         });
       },
       { timeout: 5000 }
@@ -101,8 +105,8 @@ export default function Home() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-2">Error al cargar el clima</h2>
-          <p className="text-muted-foreground">Por favor, intenta de nuevo más tarde</p>
+          <h2 className="text-2xl font-bold mb-2">{t.errorLoadingWeather}</h2>
+          <p className="text-muted-foreground">{t.tryAgainLater}</p>
         </div>
       </div>
     );
