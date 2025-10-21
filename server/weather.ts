@@ -4,6 +4,31 @@ const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY;
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
 const ONE_CALL_URL = "https://api.openweathermap.org/data/3.0/onecall";
 
+// Mapeo de ciudades a códigos de país
+const cityCountryMap: Record<string, string> = {
+  "veracruz": "MX",
+  "puebla": "MX",
+  "mexico city": "MX",
+  "guadalajara": "MX",
+  "monterrey": "MX",
+  "miami": "US",
+  "new york": "US",
+  "los angeles": "US",
+  "chicago": "US",
+  "houston": "US",
+  "dallas": "US",
+  "austin": "US",
+  "san antonio": "US",
+  "london": "GB",
+  "paris": "FR",
+  "tokyo": "JP",
+  "madrid": "ES",
+  "barcelona": "ES",
+  "berlin": "DE",
+  "rome": "IT",
+  "sydney": "AU",
+};
+
 const fallbackData: Record<string, WeatherData> = {
   "veracruz": {
     city: "Veracruz",
@@ -78,9 +103,13 @@ export function getFallbackWeather(cityName: string): WeatherData {
     return fallbackData[cityKey];
   }
   
+  // Buscar código de país en el mapeo
+  const normalizedCity = cityName.toLowerCase();
+  const countryCode = cityCountryMap[normalizedCity] || "XX";
+  
   const genericData: WeatherData = {
     city: cityName,
-    country: "Unknown",
+    country: countryCode,
     currentTemp: 22,
     feelsLike: 23,
     high: 26,
