@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
 import type { CitySearch } from "@shared/schema";
-import { cities } from "@/data/weatherData";
 import { ThemeToggle } from "./ThemeToggle";
 import {
   DropdownMenu,
@@ -16,6 +15,7 @@ import {
 import { useFavorites } from "@/hooks/use-favorites";
 import { useSettings } from "@/contexts/SettingsContext";
 import { translations } from "@/lib/translations";
+import { useQuery } from "@tanstack/react-query";
 
 interface HeaderProps {
   onCitySelect: (cityName: string) => void;
@@ -31,7 +31,17 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const searchRef = useRef<HTMLDivElement>(null);
+
+  // Debounce búsqueda
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -44,11 +54,13 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const filteredCities = cities.filter(
-    (city) =>
-      city.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      city.country.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Buscar ciudades en el API
+  const { data: searchResults, isLoading } = useQuery<CitySearch[]>({
+    queryKey: [`/api/cities/search?q=${debouncedQuery}`],
+    enabled: debouncedQuery.length >= 2,
+  });
+
+  const filteredCities = searchResults || [];
 
   const handleCityClick = (cityName: string) => {
     onCitySelect(cityName);
@@ -183,23 +195,39 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
               )}
             </div>
 
-            {showResults && searchQuery && filteredCities.length > 0 && (
+            {showResults && searchQuery && (
               <div className="absolute top-full mt-2 w-full rounded-lg border bg-popover shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="max-h-64 overflow-y-auto p-2">
-                  {filteredCities.map((city) => (
-                    <button
-                      key={city.key}
-                      onClick={() => handleCityClick(city.city)}
-                      className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover-elevate active-elevate-2"
-                      data-testid={`search-result-${city.key}`}
-                    >
-                      <MapPin className="h-4 w-4 text-muted-foreground" />
-                      <div>
-                        <div className="font-medium text-sm">{city.city}</div>
-                        <div className="text-xs text-muted-foreground">{city.country}</div>
-                      </div>
-                    </button>
-                  ))}
+                  {isLoading && debouncedQuery.length >= 2 ? (
+                    <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+                    </div>
+                  ) : filteredCities.length > 0 ? (
+                    filteredCities.map((city) => (
+                      <button
+                        key={city.key}
+                        onClick={() => handleCityClick(city.city)}
+                        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover-elevate active-elevate-2"
+                        data-testid={`search-result-${city.key}`}
+                      >
+                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                        <div>
+                          <div className="font-medium text-sm">{city.city}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {city.state ? `${city.state}, ${city.country}` : city.country}
+                          </div>
+                        </div>
+                      </button>
+                    ))
+                  ) : searchQuery.length < 2 ? (
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                      {t.searchCity}
+                    </div>
+                  ) : (
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                      No se encontraron ciudades
+                    </div>
+                  )}
                 </div>
               </div>
             )}
