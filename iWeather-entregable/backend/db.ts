@@ -1,0 +1,17 @@
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
+import * as schema from "@shared/schema";
+
+if (!process.env.DATABASE_URL) {
+  throw new Error(
+    "DATABASE_URL environment variable is not set. Please configure a MySQL database connection."
+  );
+}
+
+// Create MySQL connection pool
+const connection = await mysql.createPool(process.env.DATABASE_URL);
+
+// Create Drizzle instance
+export const db = drizzle(connection, { schema, mode: "default" });
+
+export { schema };

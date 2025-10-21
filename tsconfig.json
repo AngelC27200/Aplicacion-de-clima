@@ -1,4 +1,8 @@
 {
+  // Estructura del proyecto:
+  // client/  = FRONTEND (React + TypeScript)
+  // server/  = BACKEND  (Express + Node.js)
+  // shared/  = Tipos compartidos
   "include": ["client/src/**/*", "shared/**/*", "server/**/*"],
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
