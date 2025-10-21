@@ -301,9 +301,49 @@ export async function fetchWeatherByCity(city: string): Promise<WeatherData> {
   }
 }
 
+// Lista de ciudades populares como fallback
+const fallbackCities = [
+  { city: "Veracruz", country: "MX", state: "Veracruz", lat: 19.1738, lon: -96.1342 },
+  { city: "Puebla", country: "MX", state: "Puebla", lat: 19.0414, lon: -98.2063 },
+  { city: "Guadalajara", country: "MX", state: "Jalisco", lat: 20.6597, lon: -103.3496 },
+  { city: "Monterrey", country: "MX", state: "Nuevo León", lat: 25.6866, lon: -100.3161 },
+  { city: "Mexico City", country: "MX", state: "Ciudad de México", lat: 19.4326, lon: -99.1332 },
+  { city: "Cancun", country: "MX", state: "Quintana Roo", lat: 21.1619, lon: -86.8515 },
+  { city: "Tijuana", country: "MX", state: "Baja California", lat: 32.5149, lon: -117.0382 },
+  { city: "León", country: "MX", state: "Guanajuato", lat: 21.1236, lon: -101.6830 },
+  { city: "New York", country: "US", state: "New York", lat: 40.7128, lon: -74.0060 },
+  { city: "Los Angeles", country: "US", state: "California", lat: 34.0522, lon: -118.2437 },
+  { city: "Chicago", country: "US", state: "Illinois", lat: 41.8781, lon: -87.6298 },
+  { city: "Houston", country: "US", state: "Texas", lat: 29.7604, lon: -95.3698 },
+  { city: "Miami", country: "US", state: "Florida", lat: 25.7617, lon: -80.1918 },
+  { city: "Dallas", country: "US", state: "Texas", lat: 32.7767, lon: -96.7970 },
+  { city: "Austin", country: "US", state: "Texas", lat: 30.2672, lon: -97.7431 },
+  { city: "San Antonio", country: "US", state: "Texas", lat: 29.4241, lon: -98.4936 },
+  { city: "London", country: "GB", state: "", lat: 51.5074, lon: -0.1278 },
+  { city: "Paris", country: "FR", state: "", lat: 48.8566, lon: 2.3522 },
+  { city: "Tokyo", country: "JP", state: "", lat: 35.6762, lon: 139.6503 },
+  { city: "Madrid", country: "ES", state: "", lat: 40.4168, lon: -3.7038 },
+  { city: "Barcelona", country: "ES", state: "", lat: 41.3851, lon: 2.1734 },
+  { city: "Berlin", country: "DE", state: "", lat: 52.5200, lon: 13.4050 },
+  { city: "Rome", country: "IT", state: "", lat: 41.9028, lon: 12.4964 },
+  { city: "Sydney", country: "AU", state: "", lat: -33.8688, lon: 151.2093 },
+];
+
 export async function searchCities(query: string) {
   if (!OPENWEATHER_API_KEY) {
-    throw new Error("OpenWeather API key not configured");
+    // Usar fallback si no hay API key
+    const normalizedQuery = query.toLowerCase();
+    return fallbackCities
+      .filter(city => 
+        city.city.toLowerCase().includes(normalizedQuery) ||
+        city.country.toLowerCase().includes(normalizedQuery) ||
+        (city.state && city.state.toLowerCase().includes(normalizedQuery))
+      )
+      .slice(0, 5)
+      .map(city => ({
+        ...city,
+        key: `${city.city.toLowerCase()}-${city.country.toLowerCase()}-${city.state || ''}`,
+      }));
   }
 
   try {
@@ -316,6 +356,23 @@ export async function searchCities(query: string) {
     }
 
     const geoData = await geoResponse.json();
+    
+    if (!geoData || geoData.length === 0) {
+      // Usar fallback si no hay resultados
+      const normalizedQuery = query.toLowerCase();
+      return fallbackCities
+        .filter(city => 
+          city.city.toLowerCase().includes(normalizedQuery) ||
+          city.country.toLowerCase().includes(normalizedQuery) ||
+          (city.state && city.state.toLowerCase().includes(normalizedQuery))
+        )
+        .slice(0, 5)
+        .map(city => ({
+          ...city,
+          key: `${city.city.toLowerCase()}-${city.country.toLowerCase()}-${city.state || ''}`,
+        }));
+    }
+    
     return geoData.map((location: any) => ({
       city: location.name,
       country: location.country,
@@ -325,8 +382,20 @@ export async function searchCities(query: string) {
       lon: location.lon,
     }));
   } catch (error) {
-    console.error("Error searching cities:", error);
-    throw error;
+    console.error("Error searching cities, using fallback:", error);
+    // Usar fallback en caso de error
+    const normalizedQuery = query.toLowerCase();
+    return fallbackCities
+      .filter(city => 
+        city.city.toLowerCase().includes(normalizedQuery) ||
+        city.country.toLowerCase().includes(normalizedQuery) ||
+        (city.state && city.state.toLowerCase().includes(normalizedQuery))
+      )
+      .slice(0, 5)
+      .map(city => ({
+        ...city,
+        key: `${city.city.toLowerCase()}-${city.country.toLowerCase()}-${city.state || ''}`,
+      }));
   }
 }
 
