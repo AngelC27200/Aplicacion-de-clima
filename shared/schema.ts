@@ -13,6 +13,10 @@ export const hourlyDataSchema = z.object({
   time: z.string(),
   temperature: z.number(),
   condition: weatherConditionSchema,
+  feelsLike: z.number(),
+  precipitation: z.number(),
+  windSpeed: z.number(),
+  humidity: z.number(),
 });
 
 export const dailyForecastSchema = z.object({
