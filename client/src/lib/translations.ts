@@ -80,6 +80,9 @@ export const translations = {
     close: "Cerrar",
     addToFavorites: "Agregar a favoritos",
     removeFromFavorites: "Quitar de favoritos",
+    view: "Ver",
+    backToCurrentData: "Volver a datos actuales",
+    viewingHistoricalData: "Viendo datos históricos",
     
     // Errors and validation
     requiredFields: "Campos requeridos",
@@ -182,6 +185,9 @@ export const translations = {
     close: "Close",
     addToFavorites: "Add to favorites",
     removeFromFavorites: "Remove from favorites",
+    view: "View",
+    backToCurrentData: "Back to current data",
+    viewingHistoricalData: "Viewing historical data",
     
     // Errors and validation
     requiredFields: "Required fields",

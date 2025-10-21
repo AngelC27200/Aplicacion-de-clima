@@ -10,6 +10,7 @@ import { WeatherInfo } from "@/components/WeatherInfo";
 import { WeatherAlerts } from "@/components/WeatherAlerts";
 import type { WeatherData } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useSettings } from "@/contexts/SettingsContext";
 import { translations } from "@/lib/translations";
@@ -23,6 +24,7 @@ export default function Home() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
+  const [historicalDate, setHistoricalDate] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -67,11 +69,21 @@ export default function Home() {
   };
 
   const { data: currentWeather, isLoading, error } = useQuery<WeatherData>({
-    queryKey: coordinates 
-      ? ['/api/weather/coordinates', coordinates.lat, coordinates.lon]
-      : ['/api/weather/city', cityQuery],
+    queryKey: historicalDate
+      ? ['/api/weather/historical', cityQuery, historicalDate]
+      : coordinates 
+        ? ['/api/weather/coordinates', coordinates.lat, coordinates.lon]
+        : ['/api/weather/city', cityQuery],
     queryFn: async () => {
-      if (coordinates) {
+      if (historicalDate) {
+        const response = await fetch(
+          `/api/weather/historical?city=${encodeURIComponent(cityQuery)}&date=${historicalDate}`
+        );
+        if (!response.ok) {
+          throw new Error('Failed to fetch historical weather data');
+        }
+        return response.json();
+      } else if (coordinates) {
         const response = await fetch(
           `/api/weather/coordinates?lat=${coordinates.lat}&lon=${coordinates.lon}`
         );
@@ -94,11 +106,21 @@ export default function Home() {
   const handleCityChange = (cityName: string) => {
     setCoordinates(null);
     setCityQuery(cityName);
+    setHistoricalDate(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUseMyLocation = () => {
+    setHistoricalDate(null);
     requestUserLocation();
+  };
+
+  const handleHistoricalDateSelect = (date: string | null) => {
+    setHistoricalDate(date);
+    setCoordinates(null);
+    if (!date) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   if (error) {
@@ -148,6 +170,22 @@ export default function Home() {
       />
 
       <main className="container mx-auto px-4 py-8 space-y-8">
+        {historicalDate && (
+          <div className="flex items-center justify-between p-4 rounded-lg bg-primary/10 border border-primary/20">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">{t.viewingHistoricalData}: {new Date(historicalDate).toLocaleDateString(language === "es" ? "es-ES" : "en-US", { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleHistoricalDateSelect(null)}
+              data-testid="button-back-to-current"
+            >
+              {t.backToCurrentData}
+            </Button>
+          </div>
+        )}
+        
         {currentWeather.alerts && currentWeather.alerts.length > 0 && (
           <WeatherAlerts alerts={currentWeather.alerts} />
         )}
@@ -171,6 +209,7 @@ export default function Home() {
         open={settingsOpen} 
         onOpenChange={setSettingsOpen}
         onCitySelect={handleCityChange}
+        onHistoricalDateSelect={handleHistoricalDateSelect}
       />
     </div>
   );

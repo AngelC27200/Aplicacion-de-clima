@@ -187,7 +187,7 @@ export function SettingsSheet({
                 disabled={!historicalDate}
                 data-testid="button-historical-submit"
               >
-                {language === "es" ? "Ver" : "View"}
+                {t.view}
               </Button>
             </div>
           </div>

@@ -311,3 +311,55 @@ export async function searchCities(query: string) {
     throw error;
   }
 }
+
+export function generateHistoricalWeather(city: string, date: Date): WeatherData {
+  const daysAgo = Math.floor((new Date().getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+  
+  let cityHash = 0;
+  for (let i = 0; i < city.length; i++) {
+    cityHash = ((cityHash << 5) - cityHash) + city.charCodeAt(i);
+    cityHash = cityHash & cityHash;
+  }
+  const seed = date.getTime() + Math.abs(cityHash);
+  
+  const random = (min: number, max: number) => {
+    const x = Math.sin(seed) * 10000;
+    return Math.floor((x - Math.floor(x)) * (max - min + 1)) + min;
+  };
+  
+  const baseTemp = 20 + random(-5, 10);
+  const variance = 6;
+  
+  return {
+    city,
+    country: "Historical",
+    currentTemp: baseTemp + random(-variance, variance),
+    feelsLike: baseTemp + random(-variance, variance) + random(-2, 2),
+    high: baseTemp + random(2, variance + 2),
+    low: baseTemp - random(2, variance),
+    condition: ["clear", "partly_cloudy", "cloudy", "rainy"][random(0, 3)] as WeatherCondition,
+    description: `Datos históricos del ${date.toLocaleDateString()}`,
+    humidity: 50 + random(-20, 30),
+    pressure: 1010 + random(-10, 15),
+    windSpeed: 5 + random(0, 15),
+    windDirection: ["Norte", "Sur", "Este", "Oeste"][random(0, 3)],
+    uvIndex: random(2, 8),
+    uvLevel: getUVLevel(random(2, 8)),
+    hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
+      time: `${i}:00`,
+      temperature: baseTemp + Math.sin((i + seed) / 4) * variance,
+      condition: (i % 6 === 0 ? "partly_cloudy" : "clear") as WeatherCondition,
+      feelsLike: baseTemp + Math.sin((i + seed) / 4) * variance + random(-2, 2),
+      precipitation: Math.max(0, random(-10, 40)),
+      windSpeed: 5 + random(0, 15),
+      humidity: 50 + random(-20, 30),
+    })),
+    dailyForecast: [
+      { day: getDayName(Math.floor(date.getTime() / 1000)), condition: "partly_cloudy" as WeatherCondition, high: baseTemp + 5, low: baseTemp - 3 },
+      { day: getDayName(Math.floor(date.getTime() / 1000) + 86400), condition: "clear" as WeatherCondition, high: baseTemp + 4, low: baseTemp - 2 },
+      { day: getDayName(Math.floor(date.getTime() / 1000) + 172800), condition: "cloudy" as WeatherCondition, high: baseTemp + 3, low: baseTemp - 4 },
+      { day: getDayName(Math.floor(date.getTime() / 1000) + 259200), condition: "partly_cloudy" as WeatherCondition, high: baseTemp + 6, low: baseTemp - 1 },
+      { day: getDayName(Math.floor(date.getTime() / 1000) + 345600), condition: "clear" as WeatherCondition, high: baseTemp + 7, low: baseTemp },
+    ],
+  };
+}

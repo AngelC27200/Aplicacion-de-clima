@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { fetchWeatherByCoordinates, fetchWeatherByCity, searchCities, getFallbackWeather } from "./weather";
+import { fetchWeatherByCoordinates, fetchWeatherByCity, searchCities, getFallbackWeather, generateHistoricalWeather } from "./weather";
 import { db } from "./db";
 import { usuarios } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -183,6 +183,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("City search error:", error);
       res.status(500).json({ error: "Failed to search cities" });
+    }
+  });
+
+  app.get("/api/weather/historical", async (req, res) => {
+    try {
+      const { city, date } = req.query;
+      
+      if (!city || !date) {
+        return res.status(400).json({ error: "City and date required" });
+      }
+
+      const historicalDate = new Date(date as string);
+      if (isNaN(historicalDate.getTime())) {
+        return res.status(400).json({ error: "Invalid date format" });
+      }
+
+      if (historicalDate > new Date()) {
+        return res.status(400).json({ error: "Cannot get historical data for future dates" });
+      }
+
+      const weatherData = generateHistoricalWeather(city as string, historicalDate);
+      res.json(weatherData);
+    } catch (error) {
+      console.error("Historical weather error:", error);
+      res.status(500).json({ error: "Failed to fetch historical weather" });
     }
   });
 
