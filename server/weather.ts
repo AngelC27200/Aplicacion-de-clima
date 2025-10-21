@@ -24,6 +24,10 @@ const fallbackData: Record<string, WeatherData> = {
       time: `${i}:00`,
       temperature: Math.round(22 + Math.sin(i / 3.8) * 10),
       condition: "clear" as WeatherCondition,
+      feelsLike: Math.round(23 + Math.sin(i / 3.8) * 10),
+      precipitation: Math.max(0, Math.sin(i / 4) * 20),
+      windSpeed: Math.round(12 + Math.sin(i / 2) * 8),
+      humidity: Math.round(60 + Math.sin(i / 3) * 15),
     })),
     dailyForecast: [
       { day: "Lunes", condition: "clear", high: 27, low: 22 },
@@ -52,6 +56,10 @@ const fallbackData: Record<string, WeatherData> = {
       time: `${i}:00`,
       temperature: Math.round(24 + Math.sin(i / 3.8) * 8),
       condition: i > 12 ? "partly_cloudy" : "clear" as WeatherCondition,
+      feelsLike: Math.round(26 + Math.sin(i / 3.8) * 8),
+      precipitation: i > 12 ? Math.max(0, Math.sin(i / 3) * 30) : Math.max(0, Math.sin(i / 5) * 10),
+      windSpeed: Math.round(10 + Math.sin(i / 2.5) * 6),
+      humidity: Math.round(65 + Math.sin(i / 4) * 12),
     })),
     dailyForecast: [
       { day: "Lunes", condition: "partly_cloudy", high: 32, low: 24 },
@@ -89,6 +97,10 @@ export function getFallbackWeather(cityName: string): WeatherData {
       time: `${i}:00`,
       temperature: Math.round(18 + Math.sin(i / 3.8) * 8),
       condition: i % 3 === 0 ? "partly_cloudy" : "clear" as WeatherCondition,
+      feelsLike: Math.round(19 + Math.sin(i / 3.8) * 8),
+      precipitation: i % 3 === 0 ? Math.max(0, Math.sin(i / 3) * 25) : Math.max(0, Math.sin(i / 6) * 5),
+      windSpeed: Math.round(8 + Math.sin(i / 3) * 5),
+      humidity: Math.round(70 + Math.sin(i / 3.5) * 10),
     })),
     dailyForecast: [
       { day: "Lunes", condition: "partly_cloudy", high: 26, low: 18 },
@@ -181,6 +193,10 @@ export async function fetchWeatherByCoordinates(lat: number, lon: number): Promi
       time: new Date(item.dt * 1000).getHours() + ":00",
       temperature: Math.round(item.main.temp),
       condition: mapOpenWeatherToCondition(item.weather[0].id, item.weather[0].icon),
+      feelsLike: Math.round(item.main.feels_like),
+      precipitation: Math.round((item.pop || 0) * 100),
+      windSpeed: Math.round(item.wind.speed * 3.6 * 10) / 10,
+      humidity: item.main.humidity,
     }));
 
     const dailyMap = new Map<string, any[]>();
