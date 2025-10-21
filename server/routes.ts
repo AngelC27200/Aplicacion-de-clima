@@ -12,6 +12,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register new user
   app.post("/api/auth/register", async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available. Authentication requires database connection." });
+    }
+    
     try {
       const { email, password, nombre } = req.body;
       
@@ -44,6 +48,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Login
   app.post("/api/auth/login", async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available. Authentication requires database connection." });
+    }
+    
     try {
       const { email, password } = req.body;
       
@@ -104,6 +112,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Get current user
   app.get("/api/auth/me", async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available. Authentication requires database connection." });
+    }
+    
     try {
       if (!req.session?.userId) {
         return res.status(401).json({ error: "No autenticado" });

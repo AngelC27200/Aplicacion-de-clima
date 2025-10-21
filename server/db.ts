@@ -2,16 +2,21 @@ import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import * as schema from "@shared/schema";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL environment variable is not set. Please configure a MySQL database connection."
-  );
+// Database is optional - app works without it using localStorage
+let db: any = null;
+
+if (process.env.DATABASE_URL) {
+  try {
+    const connection = await mysql.createPool(process.env.DATABASE_URL);
+    db = drizzle(connection, { schema, mode: "default" });
+    console.log("✓ Database connected successfully");
+  } catch (error) {
+    console.warn("⚠ Database connection failed, continuing without database");
+    console.warn("App will work using localStorage for data persistence");
+  }
+} else {
+  console.log("ℹ No DATABASE_URL found - running without database");
+  console.log("App will use localStorage for data persistence");
 }
 
-// Create MySQL connection pool
-const connection = await mysql.createPool(process.env.DATABASE_URL);
-
-// Create Drizzle instance
-export const db = drizzle(connection, { schema, mode: "default" });
-
-export { schema };
+export { db, schema };
