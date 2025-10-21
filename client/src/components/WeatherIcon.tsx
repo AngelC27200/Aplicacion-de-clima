@@ -19,8 +19,9 @@ export function WeatherIcon({ condition, size = 120, className = "" }: WeatherIc
         <div className="relative">
           <Sun
             {...iconProps}
-            className={`${iconProps.className} text-yellow-400 animate-pulse`}
+            className={`${iconProps.className} text-yellow-500 dark:text-yellow-400`}
             fill="currentColor"
+            strokeWidth={1.5}
           />
         </div>
       );
@@ -29,8 +30,9 @@ export function WeatherIcon({ condition, size = 120, className = "" }: WeatherIc
         <div className="relative">
           <Sun
             size={size * 0.6}
-            className="absolute top-0 right-0 text-yellow-400 animate-pulse"
+            className="absolute top-0 right-0 text-yellow-500 dark:text-yellow-400"
             fill="currentColor"
+            strokeWidth={1.5}
           />
           <Cloud
             {...iconProps}
