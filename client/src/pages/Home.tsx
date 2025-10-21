@@ -33,7 +33,6 @@ export default function Home() {
     if (!hasVisited && isFirstLoad) {
       localStorage.setItem('iweather-visited', 'true');
       setIsFirstLoad(false);
-      requestUserLocation();
     }
   }, [isFirstLoad]);
 
@@ -156,6 +155,14 @@ export default function Home() {
             <Skeleton className="h-40 w-full" />
           </div>
         </main>
+        
+        <LoginModal open={loginModalOpen} onOpenChange={setLoginModalOpen} />
+        <SettingsSheet 
+          open={settingsOpen} 
+          onOpenChange={setSettingsOpen}
+          onCitySelect={handleCityChange}
+          onHistoricalDateSelect={handleHistoricalDateSelect}
+        />
       </div>
     );
   }
