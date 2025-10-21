@@ -356,11 +356,11 @@ export function generateHistoricalWeather(city: string, date: Date): WeatherData
     high: baseTemp + random(2, variance + 2),
     low: baseTemp - random(2, variance),
     condition: ["clear", "partly_cloudy", "cloudy", "rainy"][random(0, 3)] as WeatherCondition,
-    description: `Datos históricos del ${date.toLocaleDateString()}`,
+    description: ["clearSky", "fewClouds", "brokenClouds", "lightRain"][random(0, 3)],
     humidity: 50 + random(-20, 30),
     pressure: 1010 + random(-10, 15),
     windSpeed: 5 + random(0, 15),
-    windDirection: ["Norte", "Sur", "Este", "Oeste"][random(0, 3)],
+    windDirection: ["north", "south", "east", "west"][random(0, 3)],
     uvIndex: random(2, 8),
     uvLevel: getUVLevel(random(2, 8)),
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
