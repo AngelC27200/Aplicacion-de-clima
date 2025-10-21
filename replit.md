@@ -56,16 +56,16 @@ Preferred communication style: Simple, everyday language.
 - `server/storage.ts` provides an empty storage interface (unused in current implementation)
 
 **Session Management:**
-- Configured with connect-pg-simple for PostgreSQL session store (not actively used)
+- Configured with express-mysql-session for MySQL session store (not actively used)
 - Express session middleware ready for authentication features
 
 ### Database Architecture
 
 **ORM & Schema:**
-- Drizzle ORM configured for PostgreSQL
+- Drizzle ORM configured for MySQL
 - Schema defined in `shared/schema.ts` (currently only contains Zod validation schemas)
 - No active database usage - application is frontend-only at present
-- Neon serverless Postgres configured in `drizzle.config.ts` for future use
+- MySQL configured in `drizzle.config.ts` for future use
 
 **Migration Strategy:**
 - Drizzle Kit configured for schema migrations
@@ -179,11 +179,11 @@ Preferred communication style: Simple, everyday language.
 
 ### Future Database Integration
 
-**PostgreSQL (Configured but Not Used):**
-- Neon serverless PostgreSQL ready for integration
+**MySQL (Configured but Not Used):**
+- MySQL ready for integration
 - Drizzle ORM configured for when database features are needed
-- Connection pooling via @neondatabase/serverless
-- Session storage setup with connect-pg-simple
+- Connection pooling via mysql2
+- Session storage setup with express-mysql-session
 
 ### Potential Use Cases for Database
 
