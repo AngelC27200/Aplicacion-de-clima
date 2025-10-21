@@ -1,10 +1,19 @@
-import { Menu, Search, MapPin, X, Crosshair } from "lucide-react";
+import { Menu, Search, MapPin, X, Crosshair, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
 import type { CitySearch } from "@shared/schema";
 import { cities } from "@/data/weatherData";
 import { ThemeToggle } from "./ThemeToggle";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useFavorites } from "@/hooks/use-favorites";
 
 interface HeaderProps {
   onCitySelect: (cityName: string) => void;
@@ -13,6 +22,7 @@ interface HeaderProps {
 }
 
 export function Header({ onCitySelect, onLoginClick, onUseMyLocation }: HeaderProps) {
+  const { favorites } = useFavorites();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
@@ -77,6 +87,42 @@ export function Header({ onCitySelect, onLoginClick, onUseMyLocation }: HeaderPr
               <Crosshair className="h-5 w-5" />
             </Button>
           )}
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                data-testid="button-favorites"
+                title="Ciudades favoritas"
+              >
+                <Star className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>Ciudades Favoritas</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {favorites.length === 0 ? (
+                <div className="px-2 py-6 text-center text-sm text-muted-foreground">
+                  No hay ciudades favoritas
+                </div>
+              ) : (
+                favorites.map((fav) => (
+                  <DropdownMenuItem
+                    key={fav.key}
+                    onClick={() => handleCityClick(fav.city)}
+                    data-testid={`favorite-${fav.key}`}
+                  >
+                    <MapPin className="mr-2 h-4 w-4" />
+                    <div>
+                      <div className="font-medium">{fav.city}</div>
+                      <div className="text-xs text-muted-foreground">{fav.country}</div>
+                    </div>
+                  </DropdownMenuItem>
+                ))
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           
           {!searchOpen && (
             <Button
