@@ -2,13 +2,44 @@
 
 ## Overview
 
-iWeather is a modern, frontend-focused weather application built with React and TypeScript. The application provides users with current weather conditions, hourly forecasts, and multi-day forecasts for various cities worldwide. It features a clean, sky-themed design inspired by popular weather applications like Apple Weather, with support for both light and dark themes.
+iWeather is a modern, bilingual weather application built with React and TypeScript. The application provides users with current weather conditions, hourly forecasts, multi-day forecasts, and historical weather data for various cities worldwide. It features a clean, sky-themed design inspired by popular weather applications like Apple Weather, with support for both light and dark themes.
 
-This is primarily a static frontend application that uses hardcoded weather data for demonstration purposes. The backend is minimal, serving only to deliver the frontend application.
+**Key Features:**
+- Real-time weather data from OpenWeather API with intelligent fallback
+- Historical weather data simulation (deterministic per city/date)
+- Complete internationalization (Spanish/English)
+- Unit system switching (Metric/Imperial)
+- Favorites management with localStorage persistence
+- Clean, responsive UI with accessibility in mind
+- Settings panel accessible even during data loading
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Recent Changes (October 2025)
+
+### Historical Weather Data Implementation
+- **Backend**: Added `/api/weather/historical` endpoint with deterministic data generation
+- **Frontend**: Integrated historical data selector in SettingsSheet with date picker
+- **UX**: Banner notification when viewing historical data with one-click return to current
+- **Algorithm**: Full city name hashing ensures unique data per city/date combination
+
+### Complete Internationalization System
+- **Translations**: Centralized all UI text in `translations.ts` (Spanish/English)
+- **No Manual Conditionals**: Eliminated all inline language checks (`language === "es" ? ... : ...`)
+- **Components Updated**: All components now use translation keys exclusively
+- **Coverage**: 100% UI text coverage including buttons, labels, placeholders, and error messages
+
+### Loading State Improvements
+- **Modal Availability**: SettingsSheet and LoginModal now render during loading states
+- **Geolocation**: Removed automatic location request on first visit to prevent blocking
+- **User Control**: Geolocation only triggered by explicit user action (button click)
+
+### Bug Fixes
+- Fixed HourlyForecast temperature label clipping
+- Resolved missing Button import in Home.tsx
+- Corrected historical data seed algorithm for unique city data
 
 ## System Architecture
 
