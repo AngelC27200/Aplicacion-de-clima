@@ -40,7 +40,9 @@ export function WeatherInfo({ weather }: WeatherInfoProps) {
               {Math.round(uvPercentage)}%
             </span>
           </div>
-          <div className="text-sm font-medium" data-testid="text-uv-level">{weather.uvLevel}</div>
+          <div className="text-sm font-medium" data-testid="text-uv-level">
+            {t[weather.uvLevel as keyof typeof t] || weather.uvLevel}
+          </div>
           <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
             <div
               className={`h-full ${getUVColor(weather.uvIndex)} bg-current transition-all duration-300`}
@@ -91,7 +93,7 @@ export function WeatherInfo({ weather }: WeatherInfoProps) {
             </div>
             <div>
               <div className="text-sm text-muted-foreground" data-testid="text-wind-direction">
-                {weather.windDirection}
+                {t[weather.windDirection as keyof typeof t] || weather.windDirection}
               </div>
               <div className="text-2xl font-bold" data-testid="text-wind-speed">
                 {Math.round(windSpeed)} {speedUnit}

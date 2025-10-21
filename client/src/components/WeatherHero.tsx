@@ -67,7 +67,7 @@ export function WeatherHero({ weather }: WeatherHeroProps) {
               </span>
             </div>
             <p className="text-2xl mt-4 text-white/90" data-testid="text-description">
-              {weather.description}
+              {t[weather.description as keyof typeof t] || weather.description}
             </p>
           </div>
 

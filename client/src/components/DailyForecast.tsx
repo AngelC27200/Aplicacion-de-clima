@@ -28,7 +28,7 @@ export function DailyForecast({ forecast }: DailyForecastProps) {
               data-testid={`forecast-day-${index}`}
             >
               <span className="font-medium w-24" data-testid={`text-day-${index}`}>
-                {day.day}
+                {t[day.day as keyof typeof t] || day.day}
               </span>
               <div className="flex items-center gap-2">
                 <SmallWeatherIcon condition={day.condition} />
