@@ -1,4 +1,4 @@
-import { Menu, Search, MapPin, X, Crosshair, Star } from "lucide-react";
+import { Menu, Search, MapPin, X, Crosshair, Star, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
@@ -18,10 +18,11 @@ import { useFavorites } from "@/hooks/use-favorites";
 interface HeaderProps {
   onCitySelect: (cityName: string) => void;
   onLoginClick: () => void;
+  onSettingsClick: () => void;
   onUseMyLocation?: () => void;
 }
 
-export function Header({ onCitySelect, onLoginClick, onUseMyLocation }: HeaderProps) {
+export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLocation }: HeaderProps) {
   const { favorites } = useFavorites();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -75,6 +76,16 @@ export function Header({ onCitySelect, onLoginClick, onUseMyLocation }: HeaderPr
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSettingsClick}
+            data-testid="button-settings"
+            title="Configuración"
+          >
+            <Settings className="h-5 w-5" />
+          </Button>
           
           {onUseMyLocation && (
             <Button

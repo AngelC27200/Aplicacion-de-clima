@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { LoginModal } from "@/components/LoginModal";
+import { SettingsSheet } from "@/components/SettingsSheet";
 import { WeatherHero } from "@/components/WeatherHero";
 import { DailyForecast } from "@/components/DailyForecast";
 import { HourlyForecast } from "@/components/HourlyForecast";
@@ -15,6 +16,7 @@ export default function Home() {
   const [cityQuery, setCityQuery] = useState<string>("Veracruz");
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
   const { toast } = useToast();
@@ -112,6 +114,7 @@ export default function Home() {
         <Header
           onCitySelect={handleCityChange}
           onLoginClick={() => setLoginModalOpen(true)}
+          onSettingsClick={() => setSettingsOpen(true)}
           onUseMyLocation={handleUseMyLocation}
         />
         <main className="container mx-auto px-4 py-8 space-y-8">
@@ -136,6 +139,7 @@ export default function Home() {
       <Header
         onCitySelect={handleCityChange}
         onLoginClick={() => setLoginModalOpen(true)}
+        onSettingsClick={() => setSettingsOpen(true)}
         onUseMyLocation={handleUseMyLocation}
       />
 
@@ -159,6 +163,11 @@ export default function Home() {
       </main>
 
       <LoginModal open={loginModalOpen} onOpenChange={setLoginModalOpen} />
+      <SettingsSheet 
+        open={settingsOpen} 
+        onOpenChange={setSettingsOpen}
+        onCitySelect={handleCityChange}
+      />
     </div>
   );
 }

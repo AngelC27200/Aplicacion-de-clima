@@ -49,10 +49,10 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
       <h3 className="text-lg font-semibold mb-6">Pronóstico de 24 horas</h3>
       
       <div className="relative">
-        <div className="overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+        <div className="overflow-x-auto pb-4 pt-6 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
           <div className="min-w-[1600px] h-72 relative">
             {/* Chart area */}
-            <div className="absolute inset-0 top-8 bottom-20">
+            <div className="absolute inset-0 top-12 bottom-20">
               <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="tempGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -190,11 +190,11 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
             </div>
 
             {/* Temperature labels at top */}
-            <div className="absolute -top-2 left-0 right-0 flex justify-between px-2">
+            <div className="absolute top-0 left-0 right-0 flex justify-between px-2 pb-2">
               {hourlyData.map((d, i) => (
                 <div
                   key={i}
-                  className="flex-1 text-center text-xs font-semibold whitespace-nowrap overflow-visible"
+                  className="flex-1 text-center text-sm font-semibold whitespace-nowrap"
                   style={{
                     maxWidth: `${100 / hourlyData.length}%`,
                     color: getColor(d.temperature),
