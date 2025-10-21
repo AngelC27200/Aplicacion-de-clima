@@ -31,8 +31,31 @@ export function WeatherHero({ weather }: WeatherHeroProps) {
   const highTemp = convertTemperature(weather.high, units);
   const tempUnit = getTemperatureUnit(units);
 
+  // Colores dinámicos según condición del clima
+  const getWeatherGradient = (condition: string) => {
+    switch (condition) {
+      case "clear":
+        return "from-sky-400 via-blue-500 to-blue-600"; // Azul cielo
+      case "partly_cloudy":
+        return "from-blue-400 via-slate-400 to-slate-500"; // Azul-gris
+      case "cloudy":
+        return "from-slate-400 via-slate-500 to-slate-600"; // Gris
+      case "rainy":
+        return "from-slate-600 via-blue-700 to-slate-800"; // Azul oscuro
+      case "snowy":
+        return "from-slate-200 via-slate-300 to-slate-400"; // Gris claro
+      case "stormy":
+        return "from-slate-700 via-slate-800 to-slate-900"; // Gris muy oscuro
+      default:
+        return "from-sky-400 via-blue-500 to-blue-600"; // Default azul
+    }
+  };
+
+  const gradientClass = getWeatherGradient(weather.condition);
+  const isLightBackground = weather.condition === "snowy";
+
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-blue-600 p-8 md:p-12 text-white transition-all duration-300 hover:shadow-xl">
+    <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${gradientClass} p-8 md:p-12 ${isLightBackground ? 'text-slate-900' : 'text-white'} transition-all duration-300 hover:shadow-xl`}>
       <div className="absolute inset-0 bg-black/10"></div>
       
       <div className="relative z-10">
@@ -48,7 +71,7 @@ export function WeatherHero({ weather }: WeatherHeroProps) {
             variant="ghost"
             size="icon"
             onClick={handleToggleFavorite}
-            className="text-white hover:bg-white/20"
+            className={`${isLightBackground ? 'text-slate-900 hover:bg-slate-900/20' : 'text-white hover:bg-white/20'}`}
             data-testid="button-toggle-favorite"
             title={favorited ? t.removeFromFavorites : t.addToFavorites}
           >
@@ -62,11 +85,11 @@ export function WeatherHero({ weather }: WeatherHeroProps) {
               <span className="text-8xl font-bold" data-testid="text-temperature">
                 {Math.round(currentTemp)}{tempUnit}
               </span>
-              <span className="text-4xl text-white/80">
+              <span className={`text-4xl ${isLightBackground ? 'text-slate-900/80' : 'text-white/80'}`}>
                 /{Math.round(highTemp)}{tempUnit}
               </span>
             </div>
-            <p className="text-2xl mt-4 text-white/90" data-testid="text-description">
+            <p className={`text-2xl mt-4 ${isLightBackground ? 'text-slate-900/90' : 'text-white/90'}`} data-testid="text-description">
               {t[weather.description as keyof typeof t] || weather.description}
             </p>
           </div>
