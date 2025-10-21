@@ -22,6 +22,14 @@ export const dailyForecastSchema = z.object({
   low: z.number(),
 });
 
+export const weatherAlertSchema = z.object({
+  event: z.string(),
+  description: z.string(),
+  severity: z.enum(["minor", "moderate", "severe", "extreme"]),
+  start: z.number(),
+  end: z.number(),
+});
+
 export const weatherDataSchema = z.object({
   city: z.string(),
   country: z.string(),
@@ -39,17 +47,25 @@ export const weatherDataSchema = z.object({
   uvLevel: z.enum(["Bajo", "Moderado", "Fuerte", "Muy Fuerte", "Extremo"]),
   hourlyForecast: z.array(hourlyDataSchema),
   dailyForecast: z.array(dailyForecastSchema),
+  alerts: z.array(weatherAlertSchema).optional(),
+  coordinates: z.object({
+    lat: z.number(),
+    lon: z.number(),
+  }).optional(),
 });
 
 export type WeatherCondition = z.infer<typeof weatherConditionSchema>;
 export type HourlyData = z.infer<typeof hourlyDataSchema>;
 export type DailyForecast = z.infer<typeof dailyForecastSchema>;
+export type WeatherAlert = z.infer<typeof weatherAlertSchema>;
 export type WeatherData = z.infer<typeof weatherDataSchema>;
 
 export const citySearchSchema = z.object({
   city: z.string(),
   country: z.string(),
   key: z.string(),
+  lat: z.number().optional(),
+  lon: z.number().optional(),
 });
 
 export type CitySearch = z.infer<typeof citySearchSchema>;

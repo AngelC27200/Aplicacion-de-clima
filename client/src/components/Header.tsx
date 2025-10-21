@@ -7,7 +7,7 @@ import { cities } from "@/data/weatherData";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface HeaderProps {
-  onCitySelect: (cityKey: string) => void;
+  onCitySelect: (cityName: string) => void;
   onLoginClick: () => void;
 }
 
@@ -34,8 +34,8 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
       city.country.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleCityClick = (cityKey: string) => {
-    onCitySelect(cityKey);
+  const handleCityClick = (cityName: string) => {
+    onCitySelect(cityName);
     setSearchQuery("");
     setShowResults(false);
     setSearchOpen(false);
@@ -115,7 +115,7 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
                   {filteredCities.map((city) => (
                     <button
                       key={city.key}
-                      onClick={() => handleCityClick(city.key)}
+                      onClick={() => handleCityClick(city.city)}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover-elevate active-elevate-2"
                       data-testid={`search-result-${city.key}`}
                     >

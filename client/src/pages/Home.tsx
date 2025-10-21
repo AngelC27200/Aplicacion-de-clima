@@ -1,25 +1,70 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { LoginModal } from "@/components/LoginModal";
 import { WeatherHero } from "@/components/WeatherHero";
 import { DailyForecast } from "@/components/DailyForecast";
 import { HourlyForecast } from "@/components/HourlyForecast";
 import { WeatherInfo } from "@/components/WeatherInfo";
-import { weatherDatabase } from "@/data/weatherData";
+import { WeatherAlerts } from "@/components/WeatherAlerts";
+import type { WeatherData } from "@shared/schema";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
-  const [selectedCity, setSelectedCity] = useState("veracruz-mx");
+  const [cityQuery, setCityQuery] = useState("Veracruz");
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
-  const handleCityChange = (cityKey: string) => {
-    setSelectedCity(cityKey);
+  const { data: currentWeather, isLoading, error } = useQuery<WeatherData>({
+    queryKey: ['/api/weather/city', cityQuery],
+    queryFn: async () => {
+      const response = await fetch(`/api/weather/city/${encodeURIComponent(cityQuery)}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch weather data');
+      }
+      return response.json();
+    },
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const handleCityChange = (cityName: string) => {
+    setCityQuery(cityName);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const currentWeather = weatherDatabase[selectedCity];
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-2">Error al cargar el clima</h2>
+          <p className="text-muted-foreground">Por favor, intenta de nuevo más tarde</p>
+        </div>
+      </div>
+    );
+  }
 
-  if (!currentWeather) {
-    return <div>Ciudad no encontrada</div>;
+  if (isLoading || !currentWeather) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header
+          onCitySelect={handleCityChange}
+          onLoginClick={() => setLoginModalOpen(true)}
+        />
+        <main className="container mx-auto px-4 py-8 space-y-8">
+          <Skeleton className="h-64 w-full rounded-3xl" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <Skeleton className="h-96 w-full" />
+            <Skeleton className="h-96 w-full" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        </main>
+      </div>
+    );
   }
 
   return (
@@ -30,6 +75,10 @@ export default function Home() {
       />
 
       <main className="container mx-auto px-4 py-8 space-y-8">
+        {currentWeather.alerts && currentWeather.alerts.length > 0 && (
+          <WeatherAlerts alerts={currentWeather.alerts} />
+        )}
+        
         <WeatherHero weather={currentWeather} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
