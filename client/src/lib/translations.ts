@@ -23,7 +23,7 @@ export const translations = {
     humidity: "Humedad",
     
     // Daily Forecast
-    dailyForecast: "Pronóstico de 7 días",
+    dailyForecast: "Pronóstico de 15 días",
     
     // Weather Info
     uvIndex: "Índice UV",
@@ -178,7 +178,7 @@ export const translations = {
     humidity: "Humidity",
     
     // Daily Forecast
-    dailyForecast: "7-Day Forecast",
+    dailyForecast: "15-Day Forecast",
     
     // Weather Info
     uvIndex: "UV Index",

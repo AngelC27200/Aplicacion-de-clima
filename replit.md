@@ -6,18 +6,34 @@ iWeather is a modern, bilingual weather application built with React and TypeScr
 
 **Key Features:**
 - Real-time weather data from OpenWeather API with intelligent fallback
+- **15-day forecast** (5 days from API + 10 days generated)
 - Historical weather data simulation (deterministic per city/date)
 - Complete internationalization (Spanish/English)
 - Unit system switching (Metric/Imperial)
 - Favorites management with localStorage persistence
 - Clean, responsive UI with accessibility in mind
 - Settings panel accessible even during data loading
+- **Works without database** - MySQL optional for authentication only
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (October 2025)
+
+### Extended Forecast to 15 Days (Latest)
+- **Forecast Length**: Changed from 7-day to 15-day forecast
+- **API Integration**: First 5 days from OpenWeather API (real data)
+- **Extended Data**: Days 6-15 generated using patterns from first 5 days
+- **Fallback Data**: All fallback weather data updated with 15-day forecasts
+- **Translations**: Updated "Pronóstico de 7 días" → "Pronóstico de 15 días" (ES/EN)
+
+### Database Made Optional
+- **Optional MySQL**: App now works without database using localStorage
+- **Graceful Fallback**: Database errors no longer crash the application
+- **Weather Features**: All weather features work without database
+- **Auth Requirement**: Only authentication requires MySQL database
+- **Easy Deployment**: Simpler local deployment without database setup
 
 ### Historical Weather Data Implementation
 - **Backend**: Added `/api/weather/historical` endpoint with deterministic data generation
@@ -40,6 +56,7 @@ Preferred communication style: Simple, everyday language.
 - Fixed HourlyForecast temperature label clipping
 - Resolved missing Button import in Home.tsx
 - Corrected historical data seed algorithm for unique city data
+- Fixed database connection to be optional rather than required
 
 ## System Architecture
 
@@ -94,14 +111,16 @@ Preferred communication style: Simple, everyday language.
 
 **ORM & Schema:**
 - Drizzle ORM configured for MySQL
-- Schema defined in `shared/schema.ts` (currently only contains Zod validation schemas)
-- No active database usage - application is frontend-only at present
-- MySQL configured in `drizzle.config.ts` for future use
+- Schema defined in `shared/schema.ts` containing Zod validation schemas
+- **Database is optional** - App works without MySQL using localStorage
+- Authentication features require MySQL database
+- Weather, favorites, settings work without database
 
 **Migration Strategy:**
 - Drizzle Kit configured for schema migrations
 - Migration files would be stored in `./migrations` directory
 - `db:push` script available for pushing schema changes
+- Database connection gracefully handles unavailability
 
 ### Theme System
 
