@@ -13,13 +13,13 @@ const fallbackData: Record<string, WeatherData> = {
     high: 32,
     low: 22,
     condition: "clear",
-    description: "Despejado",
+    description: "clearSky",
     humidity: 63,
     pressure: 1014,
     windSpeed: 16.9,
-    windDirection: "Sureste",
+    windDirection: "southeast",
     uvIndex: 8,
-    uvLevel: "Fuerte",
+    uvLevel: "uvHigh",
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
       time: `${i}:00`,
       temperature: Math.round(22 + Math.sin(i / 3.8) * 10),
@@ -30,11 +30,11 @@ const fallbackData: Record<string, WeatherData> = {
       humidity: Math.round(60 + Math.sin(i / 3) * 15),
     })),
     dailyForecast: [
-      { day: "Lunes", condition: "clear", high: 27, low: 22 },
-      { day: "Martes", condition: "clear", high: 21, low: 18 },
-      { day: "Miércoles", condition: "partly_cloudy", high: 23, low: 19 },
-      { day: "Jueves", condition: "partly_cloudy", high: 20, low: 16 },
-      { day: "Viernes", condition: "cloudy", high: 17, low: 14 },
+      { day: "mondayFull", condition: "clear", high: 27, low: 22 },
+      { day: "tuesdayFull", condition: "clear", high: 21, low: 18 },
+      { day: "wednesdayFull", condition: "partly_cloudy", high: 23, low: 19 },
+      { day: "thursdayFull", condition: "partly_cloudy", high: 20, low: 16 },
+      { day: "fridayFull", condition: "cloudy", high: 17, low: 14 },
     ],
   },
   "miami": {
@@ -45,13 +45,13 @@ const fallbackData: Record<string, WeatherData> = {
     high: 32,
     low: 24,
     condition: "partly_cloudy",
-    description: "Parcialmente nublado",
+    description: "fewClouds",
     humidity: 71,
     pressure: 1012,
     windSpeed: 14.5,
-    windDirection: "Este",
+    windDirection: "east",
     uvIndex: 9,
-    uvLevel: "Muy Fuerte",
+    uvLevel: "uvVeryHigh",
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
       time: `${i}:00`,
       temperature: Math.round(24 + Math.sin(i / 3.8) * 8),
@@ -62,11 +62,11 @@ const fallbackData: Record<string, WeatherData> = {
       humidity: Math.round(65 + Math.sin(i / 4) * 12),
     })),
     dailyForecast: [
-      { day: "Lunes", condition: "partly_cloudy", high: 32, low: 24 },
-      { day: "Martes", condition: "rainy", high: 29, low: 23 },
-      { day: "Miércoles", condition: "rainy", high: 28, low: 22 },
-      { day: "Jueves", condition: "partly_cloudy", high: 30, low: 23 },
-      { day: "Viernes", condition: "clear", high: 31, low: 24 },
+      { day: "mondayFull", condition: "partly_cloudy", high: 32, low: 24 },
+      { day: "tuesdayFull", condition: "rainy", high: 29, low: 23 },
+      { day: "wednesdayFull", condition: "rainy", high: 28, low: 22 },
+      { day: "thursdayFull", condition: "partly_cloudy", high: 30, low: 23 },
+      { day: "fridayFull", condition: "clear", high: 31, low: 24 },
     ],
   },
 };
@@ -86,13 +86,13 @@ export function getFallbackWeather(cityName: string): WeatherData {
     high: 26,
     low: 18,
     condition: "partly_cloudy",
-    description: "Parcialmente nublado",
+    description: "fewClouds",
     humidity: 65,
     pressure: 1013,
     windSpeed: 12.0,
-    windDirection: "Norte",
+    windDirection: "north",
     uvIndex: 6,
-    uvLevel: "Fuerte",
+    uvLevel: "uvHigh",
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
       time: `${i}:00`,
       temperature: Math.round(18 + Math.sin(i / 3.8) * 8),
@@ -103,11 +103,11 @@ export function getFallbackWeather(cityName: string): WeatherData {
       humidity: Math.round(70 + Math.sin(i / 3.5) * 10),
     })),
     dailyForecast: [
-      { day: "Lunes", condition: "partly_cloudy", high: 26, low: 18 },
-      { day: "Martes", condition: "cloudy", high: 24, low: 17 },
-      { day: "Miércoles", condition: "rainy", high: 21, low: 16 },
-      { day: "Jueves", condition: "partly_cloudy", high: 23, low: 17 },
-      { day: "Viernes", condition: "clear", high: 25, low: 19 },
+      { day: "mondayFull", condition: "partly_cloudy", high: 26, low: 18 },
+      { day: "tuesdayFull", condition: "cloudy", high: 24, low: 17 },
+      { day: "wednesdayFull", condition: "rainy", high: 21, low: 16 },
+      { day: "thursdayFull", condition: "partly_cloudy", high: 23, low: 17 },
+      { day: "fridayFull", condition: "clear", high: 25, low: 19 },
     ],
   };
   
@@ -125,23 +125,42 @@ function mapOpenWeatherToCondition(weatherId: number, icon: string): WeatherCond
 }
 
 function getWindDirection(degrees: number): string {
-  const directions = ["Norte", "Noreste", "Este", "Sureste", "Sur", "Suroeste", "Oeste", "Noroeste"];
+  const directions = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
   const index = Math.round(degrees / 45) % 8;
   return directions[index];
 }
 
-function getUVLevel(uvIndex: number): "Bajo" | "Moderado" | "Fuerte" | "Muy Fuerte" | "Extremo" {
-  if (uvIndex < 3) return "Bajo";
-  if (uvIndex < 6) return "Moderado";
-  if (uvIndex < 8) return "Fuerte";
-  if (uvIndex < 11) return "Muy Fuerte";
-  return "Extremo";
+function getUVLevel(uvIndex: number): "uvLow" | "uvModerate" | "uvHigh" | "uvVeryHigh" | "uvExtreme" {
+  if (uvIndex < 3) return "uvLow";
+  if (uvIndex < 6) return "uvModerate";
+  if (uvIndex < 8) return "uvHigh";
+  if (uvIndex < 11) return "uvVeryHigh";
+  return "uvExtreme";
 }
 
 function getDayName(timestamp: number): string {
-  const days = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const days = ["sundayFull", "mondayFull", "tuesdayFull", "wednesdayFull", "thursdayFull", "fridayFull", "saturdayFull"];
   const date = new Date(timestamp * 1000);
   return days[date.getDay()];
+}
+
+function mapDescriptionToKey(description: string): string {
+  const lowerDesc = description.toLowerCase();
+  if (lowerDesc.includes('clear')) return 'clearSky';
+  if (lowerDesc.includes('few clouds')) return 'fewClouds';
+  if (lowerDesc.includes('scattered')) return 'scatteredClouds';
+  if (lowerDesc.includes('broken')) return 'brokenClouds';
+  if (lowerDesc.includes('overcast')) return 'overcastClouds';
+  if (lowerDesc.includes('light rain') || lowerDesc.includes('drizzle')) return 'lightRain';
+  if (lowerDesc.includes('heavy rain')) return 'heavyRain';
+  if (lowerDesc.includes('rain')) return 'moderateRain';
+  if (lowerDesc.includes('light snow')) return 'lightSnow';
+  if (lowerDesc.includes('heavy snow')) return 'heavySnow';
+  if (lowerDesc.includes('snow')) return 'snow';
+  if (lowerDesc.includes('thunder')) return 'thunderstorm';
+  if (lowerDesc.includes('mist')) return 'mist';
+  if (lowerDesc.includes('fog')) return 'fog';
+  return 'clearSky';
 }
 
 export async function fetchWeatherByCoordinates(lat: number, lon: number): Promise<WeatherData> {
@@ -151,8 +170,8 @@ export async function fetchWeatherByCoordinates(lat: number, lon: number): Promi
 
   try {
     const [currentResponse, forecastResponse] = await Promise.all([
-      fetch(`${BASE_URL}/weather?lat=${lat}&lon=${lon}&units=metric&lang=es&appid=${OPENWEATHER_API_KEY}`),
-      fetch(`${BASE_URL}/forecast?lat=${lat}&lon=${lon}&units=metric&lang=es&appid=${OPENWEATHER_API_KEY}`)
+      fetch(`${BASE_URL}/weather?lat=${lat}&lon=${lon}&units=metric&lang=en&appid=${OPENWEATHER_API_KEY}`),
+      fetch(`${BASE_URL}/forecast?lat=${lat}&lon=${lon}&units=metric&lang=en&appid=${OPENWEATHER_API_KEY}`)
     ]);
 
     if (!currentResponse.ok || !forecastResponse.ok) {
@@ -167,7 +186,7 @@ export async function fetchWeatherByCoordinates(lat: number, lon: number): Promi
 
     try {
       const oneCallResponse = await fetch(
-        `${ONE_CALL_URL}?lat=${lat}&lon=${lon}&units=metric&lang=es&appid=${OPENWEATHER_API_KEY}`
+        `${ONE_CALL_URL}?lat=${lat}&lon=${lon}&units=metric&lang=en&appid=${OPENWEATHER_API_KEY}`
       );
       if (oneCallResponse.ok) {
         const oneCallData = await oneCallResponse.json();
@@ -235,8 +254,7 @@ export async function fetchWeatherByCoordinates(lat: number, lon: number): Promi
       high: Math.round(currentData.main.temp_max),
       low: Math.round(currentData.main.temp_min),
       condition: mapOpenWeatherToCondition(currentData.weather[0].id, currentData.weather[0].icon),
-      description: currentData.weather[0].description.charAt(0).toUpperCase() + 
-                   currentData.weather[0].description.slice(1),
+      description: mapDescriptionToKey(currentData.weather[0].description),
       humidity: currentData.main.humidity,
       pressure: currentData.main.pressure,
       windSpeed: Math.round(currentData.wind.speed * 3.6 * 10) / 10,

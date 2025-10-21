@@ -30,7 +30,16 @@ export const translations = {
     visibility: "Visibilidad",
     pressure: "Presión",
     
-    // Days of week
+    // Days of week (full)
+    mondayFull: "Lunes",
+    tuesdayFull: "Martes",
+    wednesdayFull: "Miércoles",
+    thursdayFull: "Jueves",
+    fridayFull: "Viernes",
+    saturdayFull: "Sábado",
+    sundayFull: "Domingo",
+    
+    // Days of week (short)
     monday: "Lun",
     tuesday: "Mar",
     wednesday: "Mié",
@@ -38,6 +47,47 @@ export const translations = {
     friday: "Vie",
     saturday: "Sáb",
     sunday: "Dom",
+    
+    // Weather conditions
+    clear: "Despejado",
+    partlyCloudy: "Parcialmente nublado",
+    cloudy: "Nublado",
+    rainy: "Lluvioso",
+    snowy: "Nevando",
+    stormy: "Tormentoso",
+    
+    // Weather descriptions (from API)
+    clearSky: "Cielo despejado",
+    fewClouds: "Pocas nubes",
+    scatteredClouds: "Nubes dispersas",
+    brokenClouds: "Nublado",
+    overcastClouds: "Muy nublado",
+    lightRain: "Lluvia ligera",
+    moderateRain: "Lluvia moderada",
+    heavyRain: "Lluvia fuerte",
+    lightSnow: "Nieve ligera",
+    snow: "Nieve",
+    heavySnow: "Nieve intensa",
+    thunderstorm: "Tormenta eléctrica",
+    mist: "Neblina",
+    fog: "Niebla",
+    
+    // Wind directions
+    north: "Norte",
+    northeast: "Noreste",
+    east: "Este",
+    southeast: "Sureste",
+    south: "Sur",
+    southwest: "Suroeste",
+    west: "Oeste",
+    northwest: "Noroeste",
+    
+    // UV levels
+    uvLow: "Bajo",
+    uvModerate: "Moderado",
+    uvHigh: "Alto",
+    uvVeryHigh: "Muy Alto",
+    uvExtreme: "Extremo",
     
     // Login Modal
     welcomeToIWeather: "Bienvenido a iWeather",
@@ -135,7 +185,16 @@ export const translations = {
     visibility: "Visibility",
     pressure: "Pressure",
     
-    // Days of week
+    // Days of week (full)
+    mondayFull: "Monday",
+    tuesdayFull: "Tuesday",
+    wednesdayFull: "Wednesday",
+    thursdayFull: "Thursday",
+    fridayFull: "Friday",
+    saturdayFull: "Saturday",
+    sundayFull: "Sunday",
+    
+    // Days of week (short)
     monday: "Mon",
     tuesday: "Tue",
     wednesday: "Wed",
@@ -143,6 +202,47 @@ export const translations = {
     friday: "Fri",
     saturday: "Sat",
     sunday: "Sun",
+    
+    // Weather conditions
+    clear: "Clear",
+    partlyCloudy: "Partly cloudy",
+    cloudy: "Cloudy",
+    rainy: "Rainy",
+    snowy: "Snowy",
+    stormy: "Stormy",
+    
+    // Weather descriptions (from API)
+    clearSky: "Clear sky",
+    fewClouds: "Few clouds",
+    scatteredClouds: "Scattered clouds",
+    brokenClouds: "Broken clouds",
+    overcastClouds: "Overcast clouds",
+    lightRain: "Light rain",
+    moderateRain: "Moderate rain",
+    heavyRain: "Heavy rain",
+    lightSnow: "Light snow",
+    snow: "Snow",
+    heavySnow: "Heavy snow",
+    thunderstorm: "Thunderstorm",
+    mist: "Mist",
+    fog: "Fog",
+    
+    // Wind directions
+    north: "North",
+    northeast: "Northeast",
+    east: "East",
+    southeast: "Southeast",
+    south: "South",
+    southwest: "Southwest",
+    west: "West",
+    northwest: "Northwest",
+    
+    // UV levels
+    uvLow: "Low",
+    uvModerate: "Moderate",
+    uvHigh: "High",
+    uvVeryHigh: "Very High",
+    uvExtreme: "Extreme",
     
     // Login Modal
     welcomeToIWeather: "Welcome to iWeather",
