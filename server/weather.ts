@@ -263,7 +263,7 @@ export async function fetchWeatherByCity(city: string): Promise<WeatherData> {
 
   try {
     const geoResponse = await fetch(
-      `http://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=1&appid=${OPENWEATHER_API_KEY}`
+      `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=1&appid=${OPENWEATHER_API_KEY}`
     );
 
     if (!geoResponse.ok) {
@@ -290,7 +290,7 @@ export async function searchCities(query: string) {
 
   try {
     const geoResponse = await fetch(
-      `http://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=5&appid=${OPENWEATHER_API_KEY}`
+      `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=5&appid=${OPENWEATHER_API_KEY}`
     );
 
     if (!geoResponse.ok) {
@@ -301,7 +301,8 @@ export async function searchCities(query: string) {
     return geoData.map((location: any) => ({
       city: location.name,
       country: location.country,
-      key: `${location.name.toLowerCase()}-${location.country.toLowerCase()}`,
+      state: location.state,
+      key: `${location.name.toLowerCase()}-${location.country.toLowerCase()}-${location.state || ''}`,
       lat: location.lat,
       lon: location.lon,
     }));
