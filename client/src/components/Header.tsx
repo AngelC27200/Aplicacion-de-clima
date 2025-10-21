@@ -1,4 +1,4 @@
-import { Menu, Search, MapPin, X } from "lucide-react";
+import { Menu, Search, MapPin, X, Crosshair } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
@@ -9,9 +9,10 @@ import { ThemeToggle } from "./ThemeToggle";
 interface HeaderProps {
   onCitySelect: (cityName: string) => void;
   onLoginClick: () => void;
+  onUseMyLocation?: () => void;
 }
 
-export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
+export function Header({ onCitySelect, onLoginClick, onUseMyLocation }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
@@ -64,6 +65,18 @@ export function Header({ onCitySelect, onLoginClick }: HeaderProps) {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          
+          {onUseMyLocation && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onUseMyLocation}
+              data-testid="button-my-location"
+              title="Usar mi ubicación"
+            >
+              <Crosshair className="h-5 w-5" />
+            </Button>
+          )}
           
           {!searchOpen && (
             <Button

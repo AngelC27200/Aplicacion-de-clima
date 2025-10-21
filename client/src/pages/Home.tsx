@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { LoginModal } from "@/components/LoginModal";
@@ -9,27 +9,90 @@ import { WeatherInfo } from "@/components/WeatherInfo";
 import { WeatherAlerts } from "@/components/WeatherAlerts";
 import type { WeatherData } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
-  const [cityQuery, setCityQuery] = useState("Veracruz");
+  const [cityQuery, setCityQuery] = useState<string>("Veracruz");
+  const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [isFirstLoad, setIsFirstLoad] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const hasVisited = localStorage.getItem('iweather-visited');
+    
+    if (!hasVisited && isFirstLoad) {
+      localStorage.setItem('iweather-visited', 'true');
+      setIsFirstLoad(false);
+      requestUserLocation();
+    }
+  }, [isFirstLoad]);
+
+  const requestUserLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        title: "Geolocalización no disponible",
+        description: "Tu navegador no soporta geolocalización",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGettingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoordinates({
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+        });
+        setIsGettingLocation(false);
+      },
+      (error) => {
+        console.error("Geolocation error:", error);
+        setIsGettingLocation(false);
+        toast({
+          title: "No se pudo obtener tu ubicación",
+          description: "Mostrando clima de Veracruz",
+        });
+      },
+      { timeout: 5000 }
+    );
+  };
 
   const { data: currentWeather, isLoading, error } = useQuery<WeatherData>({
-    queryKey: ['/api/weather/city', cityQuery],
+    queryKey: coordinates 
+      ? ['/api/weather/coordinates', coordinates.lat, coordinates.lon]
+      : ['/api/weather/city', cityQuery],
     queryFn: async () => {
-      const response = await fetch(`/api/weather/city/${encodeURIComponent(cityQuery)}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch weather data');
+      if (coordinates) {
+        const response = await fetch(
+          `/api/weather/coordinates?lat=${coordinates.lat}&lon=${coordinates.lon}`
+        );
+        if (!response.ok) {
+          throw new Error('Failed to fetch weather data');
+        }
+        return response.json();
+      } else {
+        const response = await fetch(`/api/weather/city/${encodeURIComponent(cityQuery)}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch weather data');
+        }
+        return response.json();
       }
-      return response.json();
     },
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
 
   const handleCityChange = (cityName: string) => {
+    setCoordinates(null);
     setCityQuery(cityName);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUseMyLocation = () => {
+    requestUserLocation();
   };
 
   if (error) {
@@ -43,12 +106,13 @@ export default function Home() {
     );
   }
 
-  if (isLoading || !currentWeather) {
+  if (isLoading || !currentWeather || isGettingLocation) {
     return (
       <div className="min-h-screen bg-background">
         <Header
           onCitySelect={handleCityChange}
           onLoginClick={() => setLoginModalOpen(true)}
+          onUseMyLocation={handleUseMyLocation}
         />
         <main className="container mx-auto px-4 py-8 space-y-8">
           <Skeleton className="h-64 w-full rounded-3xl" />
@@ -72,6 +136,7 @@ export default function Home() {
       <Header
         onCitySelect={handleCityChange}
         onLoginClick={() => setLoginModalOpen(true)}
+        onUseMyLocation={handleUseMyLocation}
       />
 
       <main className="container mx-auto px-4 py-8 space-y-8">
