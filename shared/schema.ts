@@ -50,7 +50,7 @@ export const weatherDataSchema = z.object({
   windSpeed: z.number(),
   windDirection: z.string(),
   uvIndex: z.number(),
-  uvLevel: z.enum(["Bajo", "Moderado", "Fuerte", "Muy Fuerte", "Extremo"]),
+  uvLevel: z.enum(["uvLow", "uvModerate", "uvHigh", "uvVeryHigh", "uvExtreme"]),
   hourlyForecast: z.array(hourlyDataSchema),
   dailyForecast: z.array(dailyForecastSchema),
   alerts: z.array(weatherAlertSchema).optional(),

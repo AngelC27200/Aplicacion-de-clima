@@ -44,7 +44,7 @@ const fallbackData: Record<string, WeatherData> = {
     windSpeed: 16.9,
     windDirection: "southeast",
     uvIndex: 8,
-    uvLevel: "uvHigh",
+    uvLevel: getUVLevel(8),
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
       time: `${i}:00`,
       temperature: Math.round(22 + Math.sin(i / 3.8) * 10),
@@ -86,7 +86,7 @@ const fallbackData: Record<string, WeatherData> = {
     windSpeed: 14.5,
     windDirection: "east",
     uvIndex: 9,
-    uvLevel: "uvVeryHigh",
+    uvLevel: getUVLevel(9),
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
       time: `${i}:00`,
       temperature: Math.round(24 + Math.sin(i / 3.8) * 8),
@@ -141,7 +141,7 @@ export function getFallbackWeather(cityName: string): WeatherData {
     windSpeed: 12.0,
     windDirection: "north",
     uvIndex: 6,
-    uvLevel: "uvHigh",
+    uvLevel: getUVLevel(6),
     hourlyForecast: Array.from({ length: 24 }, (_, i) => ({
       time: `${i}:00`,
       temperature: Math.round(18 + Math.sin(i / 3.8) * 8),
