@@ -222,7 +222,7 @@ function mapDescriptionToKey(description: string): string {
   return 'clearSky';
 }
 
-export async function fetchWeatherByCoordinates(lat: number, lon: number): Promise<WeatherData> {
+export async function fetchWeatherByCoordinates(lat: number, lon: number, cityNameOverride?: string): Promise<WeatherData> {
   if (!OPENWEATHER_API_KEY) {
     throw new Error("OpenWeather API key not configured");
   }
@@ -340,7 +340,7 @@ export async function fetchWeatherByCoordinates(lat: number, lon: number): Promi
     const dailyForecast = [...apiForecast, ...extendedForecast];
 
     const weatherData: WeatherData = {
-      city: currentData.name,
+      city: cityNameOverride || currentData.name,
       country: currentData.sys.country,
       currentTemp: Math.round(currentData.main.temp),
       feelsLike: Math.round(currentData.main.feels_like),
@@ -386,8 +386,8 @@ export async function fetchWeatherByCity(city: string): Promise<WeatherData> {
       throw new Error("City not found");
     }
 
-    const { lat, lon } = geoData[0];
-    return fetchWeatherByCoordinates(lat, lon);
+    const { lat, lon, name } = geoData[0];
+    return fetchWeatherByCoordinates(lat, lon, name);
   } catch (error) {
     console.error("Error fetching weather by city:", error);
     throw error;
