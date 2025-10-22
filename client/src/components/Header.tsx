@@ -18,7 +18,7 @@ import { translations } from "@/lib/translations";
 import { useQuery } from "@tanstack/react-query";
 
 interface HeaderProps {
-  onCitySelect: (cityName: string) => void;
+  onCitySelect: (cityName: string, countryCode?: string) => void;
   onLoginClick: () => void;
   onSettingsClick: () => void;
   onUseMyLocation?: () => void;
@@ -137,7 +137,7 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
                 favorites.map((fav) => (
                   <DropdownMenuItem
                     key={fav.key}
-                    onClick={() => handleCityClick(fav.city)}
+                    onClick={() => onCitySelect(fav.city, fav.country)}
                     data-testid={`favorite-${fav.key}`}
                   >
                     <MapPin className="mr-2 h-4 w-4" />

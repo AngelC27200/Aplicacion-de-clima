@@ -102,9 +102,10 @@ export default function Home() {
     refetchOnWindowFocus: false,
   });
 
-  const handleCityChange = (cityName: string) => {
+  const handleCityChange = (cityName: string, countryCode?: string) => {
     setCoordinates(null);
-    setCityQuery(cityName);
+    // Include country code in query if provided for more accurate search
+    setCityQuery(countryCode ? `${cityName},${countryCode}` : cityName);
     setHistoricalDate(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

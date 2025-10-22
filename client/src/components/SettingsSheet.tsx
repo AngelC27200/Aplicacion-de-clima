@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 interface SettingsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCitySelect?: (cityName: string) => void;
+  onCitySelect?: (cityName: string, countryCode?: string) => void;
   onHistoricalDateSelect?: (date: string) => void;
 }
 
@@ -34,9 +34,9 @@ export function SettingsSheet({
   const [historicalDate, setHistoricalDate] = useState("");
   const t = translations[language];
 
-  const handleFavoriteClick = (cityName: string) => {
+  const handleFavoriteClick = (cityName: string, countryCode: string) => {
     if (onCitySelect) {
-      onCitySelect(cityName);
+      onCitySelect(cityName, countryCode);
       onOpenChange(false);
     }
   };
@@ -140,7 +140,7 @@ export function SettingsSheet({
                     data-testid={`favorite-item-${fav.key}`}
                   >
                     <button
-                      onClick={() => handleFavoriteClick(fav.city)}
+                      onClick={() => handleFavoriteClick(fav.city, fav.country)}
                       className="flex-1 text-left"
                       data-testid={`button-favorite-${fav.key}`}
                     >
