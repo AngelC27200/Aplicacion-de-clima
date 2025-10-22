@@ -310,14 +310,14 @@ export async function fetchWeatherByCoordinates(lat: number, lon: number): Promi
     const avgLow = apiForecast.reduce((sum, d) => sum + d.low, 0) / apiForecast.length;
     const days = ["sundayFull", "mondayFull", "tuesdayFull", "wednesdayFull", "thursdayFull", "fridayFull", "saturdayFull"];
     
-    // Get the last API forecast day to continue sequence
-    const lastApiDay = forecastData.list[forecastData.list.length - 1];
-    const lastApiDate = new Date(lastApiDay.dt * 1000);
+    // Get the last day from the grouped daily forecast to continue sequence
+    const lastDayKey = Array.from(dailyMap.keys())[Math.min(4, dailyMap.size - 1)];
+    const lastApiDate = new Date(lastDayKey);
     
     const extendedForecast = [];
     
     for (let i = 0; i < 10; i++) {
-      // Calculate next day date
+      // Calculate next day date (start from day after last API day)
       const nextDate = new Date(lastApiDate);
       nextDate.setDate(nextDate.getDate() + i + 1);
       const dayIndex = nextDate.getDay();
