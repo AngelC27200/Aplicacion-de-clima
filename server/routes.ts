@@ -279,11 +279,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      const { idioma, unidades } = req.body;
+      const { idioma, unidades, notificarAlertas } = req.body;
       
-      const config: { idiomaPreferido?: string; unidades?: string } = {};
-      if (idioma) config.idiomaPreferido = idioma;
-      if (unidades) config.unidades = unidades;
+      const config: { idioma?: string; unidades?: string; notificarAlertas?: boolean } = {};
+      if (idioma !== undefined) config.idioma = idioma;
+      if (unidades !== undefined) config.unidades = unidades;
+      if (notificarAlertas !== undefined) config.notificarAlertas = notificarAlertas;
       
       await storage.updateUsuarioConfig(req.session.userId!, config);
       

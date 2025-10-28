@@ -28,9 +28,9 @@ export async function registerUser(data: RegistroUsuario): Promise<{ success: bo
     const hashedPassword = await hashPassword(data.contrasena);
     const verificationToken = generateToken();
     
-    // Token expira en 24 horas
-    const tokenExpiration = new Date();
-    tokenExpiration.setHours(tokenExpiration.getHours() + 24);
+    // Token de verificación expira en 24 horas
+    const verificationExpiration = new Date();
+    verificationExpiration.setHours(verificationExpiration.getHours() + 24);
     
     const newUser = await storage.createUsuario({
       email: data.email,
@@ -39,7 +39,7 @@ export async function registerUser(data: RegistroUsuario): Promise<{ success: bo
       idioma: "es",
       unidades: "metric",
       tokenVerificacion: verificationToken,
-      tokenExpiracion: tokenExpiration,
+      tokenVerificacionExpiracion: verificationExpiration,
     });
     
     // Enviar email de confirmación
@@ -66,7 +66,7 @@ export async function verifyEmail(token: string): Promise<{ success: boolean; me
       return { success: false, message: "Token de verificación inválido" };
     }
     
-    if (user.tokenExpiracion && new Date(user.tokenExpiracion) < new Date()) {
+    if (user.tokenVerificacionExpiracion && new Date(user.tokenVerificacionExpiracion) < new Date()) {
       return { success: false, message: "El token de verificación ha expirado" };
     }
     
@@ -124,12 +124,12 @@ export async function resetPassword(token: string, newPassword: string): Promise
       return { success: false, message: "Token de recuperación inválido" };
     }
     
-    if (user.tokenExpiracion && new Date(user.tokenExpiracion) < new Date()) {
+    if (user.tokenRecuperacionExpiracion && new Date(user.tokenRecuperacionExpiracion) < new Date()) {
       return { success: false, message: "El token de recuperación ha expirado" };
     }
     
     const hashedPassword = await hashPassword(newPassword);
-    await storage.updatePassword(user.id, hashedPassword);
+    await storage.resetPassword(user.id, hashedPassword);
     
     return { success: true, message: "Contraseña actualizada exitosamente" };
   } catch (error) {

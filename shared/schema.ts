@@ -91,8 +91,9 @@ export const usuarios = mysqlTable("usuarios", {
   estaActivo: boolean("esta_activo").default(true),
   emailVerificado: boolean("email_verificado").default(false),
   tokenVerificacion: varchar("token_verificacion", { length: 255 }),
+  tokenVerificacionExpiracion: datetime("token_verificacion_expiracion"),
   tokenRecuperacion: varchar("token_recuperacion", { length: 255 }),
-  tokenExpiracion: datetime("token_expiracion"),
+  tokenRecuperacionExpiracion: datetime("token_recuperacion_expiracion"),
   notificarAlertas: boolean("notificar_alertas").default(true),
 });
 

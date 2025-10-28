@@ -14,7 +14,7 @@ export interface IStorage {
   createUsuario(usuario: any): Promise<Usuario>;
   getUsuarioByEmail(email: string): Promise<Usuario | undefined>;
   getUsuarioById(id: number): Promise<Usuario | undefined>;
-  updateUsuarioConfig(id: number, config: { idioma?: string; unidades?: string }): Promise<void>;
+  updateUsuarioConfig(id: number, config: { idioma?: string; unidades?: string; notificarAlertas?: boolean }): Promise<void>;
   
   // Email verification methods
   getUsuarioByVerificationToken(token: string): Promise<Usuario | undefined>;
@@ -23,7 +23,7 @@ export interface IStorage {
   // Password reset methods
   setPasswordResetToken(id: number, token: string, expiration: Date): Promise<void>;
   getUsuarioByResetToken(token: string): Promise<Usuario | undefined>;
-  updatePassword(id: number, passwordHash: string): Promise<void>;
+  resetPassword(id: number, passwordHash: string): Promise<void>;
   
   // Favoritos methods
   getFavoritosByUsuario(usuarioId: number): Promise<UbicacionFavorita[]>;
@@ -82,7 +82,7 @@ export class MySQLStorage implements IStorage {
 
   async updateUsuarioConfig(
     id: number, 
-    config: { idioma?: string; unidades?: string }
+    config: { idioma?: string; unidades?: string; notificarAlertas?: boolean }
   ): Promise<void> {
     if (!db) {
       throw new Error("Database not connected");
@@ -196,7 +196,7 @@ export class MySQLStorage implements IStorage {
       .set({ 
         emailVerificado: true,
         tokenVerificacion: null,
-        tokenExpiracion: null,
+        tokenVerificacionExpiracion: null,
       })
       .where(eq(schema.usuarios.id, id));
   }
@@ -211,7 +211,7 @@ export class MySQLStorage implements IStorage {
       .update(schema.usuarios)
       .set({ 
         tokenRecuperacion: token,
-        tokenExpiracion: expiration,
+        tokenRecuperacionExpiracion: expiration,
       })
       .where(eq(schema.usuarios.id, id));
   }
@@ -230,7 +230,7 @@ export class MySQLStorage implements IStorage {
     return result[0];
   }
 
-  async updatePassword(id: number, passwordHash: string): Promise<void> {
+  async resetPassword(id: number, passwordHash: string): Promise<void> {
     if (!db) {
       throw new Error("Database not connected");
     }
@@ -240,7 +240,7 @@ export class MySQLStorage implements IStorage {
       .set({ 
         contrasenaHash: passwordHash,
         tokenRecuperacion: null,
-        tokenExpiracion: null,
+        tokenRecuperacionExpiracion: null,
       })
       .where(eq(schema.usuarios.id, id));
   }

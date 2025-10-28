@@ -92,7 +92,7 @@ export async function enviarConfirmacionEmail(
       <body>
         <div class="container">
           <div class="header">
-            <h1>🌤️ Bienvenido a iWeather</h1>
+            <h1>Bienvenido a iWeather</h1>
           </div>
           <div class="content">
             <h2>¡Hola ${nombre}!</h2>
@@ -116,7 +116,7 @@ export async function enviarConfirmacionEmail(
 
   await sendEmail({
     to: email,
-    subject: '🌤️ Verifica tu cuenta de iWeather',
+    subject: 'Verifica tu cuenta de iWeather',
     html,
   });
 }
@@ -146,7 +146,7 @@ export async function enviarRecuperacionPassword(
       <body>
         <div class="container">
           <div class="header">
-            <h1>🔐 Recuperar Contraseña</h1>
+            <h1>Recuperar Contraseña</h1>
           </div>
           <div class="content">
             <h2>Hola ${nombre},</h2>
@@ -158,7 +158,7 @@ export async function enviarRecuperacionPassword(
             <p>O copia y pega este enlace en tu navegador:</p>
             <p style="word-break: break-all; color: #3b82f6;">${resetUrl}</p>
             <div class="warning">
-              <strong>⚠️ Importante:</strong>
+              <strong>Importante:</strong>
               <ul>
                 <li>Este enlace expirará en 1 hora</li>
                 <li>Solo puedes usar este enlace una vez</li>
@@ -177,7 +177,7 @@ export async function enviarRecuperacionPassword(
 
   await sendEmail({
     to: email,
-    subject: '🔐 Restablecer tu contraseña de iWeather',
+    subject: 'Restablecer tu contraseña de iWeather',
     html,
   });
 }
@@ -193,13 +193,6 @@ export async function enviarAlertaClima(
     severidad: string;
   }
 ): Promise<void> {
-  const severidadEmoji = {
-    minor: '💙',
-    moderate: '💛',
-    severe: '🧡',
-    extreme: '❤️',
-  }[alerta.severidad] || '⚠️';
-
   const severidadTexto = {
     minor: 'Menor',
     moderate: 'Moderada',
@@ -225,13 +218,13 @@ export async function enviarAlertaClima(
       <body>
         <div class="container">
           <div class="header">
-            <h1>⚠️ Alerta Meteorológica</h1>
+            <h1>Alerta Meteorológica</h1>
           </div>
           <div class="content">
             <h2>Hola ${nombre},</h2>
             <p>Hay una alerta meteorológica activa para <strong>${ciudad}</strong>:</p>
             <div class="alert-box">
-              <h3>${severidadEmoji} ${alerta.evento}</h3>
+              <h3>${alerta.evento}</h3>
               <div class="severity">Severidad: ${severidadTexto}</div>
               <p>${alerta.descripcion}</p>
             </div>
@@ -253,7 +246,7 @@ export async function enviarAlertaClima(
 
   await sendEmail({
     to: email,
-    subject: `⚠️ Alerta Meteorológica en ${ciudad}: ${alerta.evento}`,
+    subject: `Alerta Meteorológica en ${ciudad}: ${alerta.evento}`,
     html,
   });
 }

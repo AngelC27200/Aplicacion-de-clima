@@ -8,6 +8,7 @@ export interface User {
   nombre: string | null;
   idioma: string;
   unidades: string;
+  notificarAlertas: boolean;
 }
 
 export function useAuth() {
