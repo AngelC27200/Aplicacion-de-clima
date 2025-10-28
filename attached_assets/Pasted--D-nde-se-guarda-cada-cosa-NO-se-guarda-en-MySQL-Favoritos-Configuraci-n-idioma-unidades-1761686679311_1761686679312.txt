@@ -1,0 +1,98 @@
+¿Dónde se guarda cada cosa?
+❌ NO se guarda en MySQL:
+✗ Favoritos
+✗ Configuración (idioma/unidades)
+✗ Datos del clima
+✗ Historial de búsquedas
+✅ Se guarda en localStorage (navegador):
+✓ Favoritos → localStorage.getItem('favorites')
+✓ Idioma → localStorage.getItem('language')
+✓ Unidades → localStorage.getItem('units')
+✓ Tema (claro/oscuro) → localStorage.getItem('theme')
+🤔 ¿Por qué está MySQL entonces?
+Según tu arquitectura actual:
+
+MySQL está CONFIGURADO ✅
+Pero NO se USA ❌
+La base de datos MySQL solo se usaría si tuvieras:
+
+Sistema de login/registro real
+Usuarios con cuentas
+Guardar favoritos por usuario en la nube
+Actualmente:
+
+Login es solo demo (no funciona)
+Todo es anónimo en el navegador
+🔍 ¿Dónde está localStorage?
+Chrome DevTools → Application → Local Storage → localhost:8080
+Ahí verás:
+
+favorites: [{"city":"Tokyo","country":"JP","key":"tokyo-jp"}]
+language: "es"
+units: "metric"
+theme: "dark"
+💡 ¿Qué significa esto?
+Tu app funciona 100% sin base de datos:
+
+✅ Buscar clima
+✅ Favoritos
+✅ Cambiar idioma
+✅ Datos históricos
+Todo en el navegador local. MySQL está ahí pero no se usa para nada actualmente.
+
+Pregunta: ¿Tu profesor pidió que uses MySQL obligatoriamente, o solo tener una arquitectura backend/frontend separada? 🤔
+
+23 seconds of work
+Pero a ver yo entendí que el profe quiere que los http request y API request se hagan desde un ide como hago eso ? Sin que se vea el front
+
+2 hours ago
+
+Decided on demonstrating backend functionality (4 seconds)
+🎯 ¡Ahh! Creo que entiendo
+Lo que tu profesor quiere:
+Demostrar que tu BACKEND funciona INDEPENDIENTEMENTE del frontend.
+
+🛠️ Cómo probar tu backend SIN el frontend:
+Opción 1: Thunder Client (Extensión de VS Code)
+Puedes hacer llamadas HTTP directamente a tu backend:
+
+1. Instala extensión "Thunder Client" en VS Code
+2. Crea nueva petición → GET
+3. URL: http://localhost:5000/api/weather/city/Tokyo,JP
+4. Send → Ves la respuesta JSON del backend
+Opción 2: Postman
+Mismo concepto, aplicación separada.
+
+Opción 3: Terminal (curl)
+curl http://localhost:5000/api/weather/city/Tokyo,JP
+📍 ¿Cuál es el puerto de tu backend?
+IMPORTANTE: Tu backend NO corre en el puerto 8080. Déjame verificar...
+
+Tu backend probablemente corre en:
+
+Puerto 5000 (backend Express)
+Puerto 8080 (frontend Vite que hace proxy al backend)
+🎓 Para tu profesor:
+Podrías demostrar:
+
+Backend corriendo solo:
+
+# Terminal 1: Solo backend
+npm run server
+Hacer peticiones HTTP con Thunder Client/Postman:
+
+GET http://localhost:5000/api/weather/city/Paris,FR
+→ Respuesta JSON sin frontend
+Mostrar que las llamadas a OpenWeather están en el servidor:
+
+Abrir server/weather.ts
+Mostrar línea con fetch("https://api.openweathermap.org/...")
+❓ Pregunta clave:
+¿Tu profesor quiere que:
+
+A) Las API requests estén en el backend (YA LO TIENES ✅)
+B) Demuestres que el backend funciona sin frontend (necesitas Thunder Client/Postman)
+C) Otra cosa?
+¿Cuál crees que sea? 🤔
+
+21 seconds of work
