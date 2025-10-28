@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { mysqlTable, int, varchar, text, datetime, tinyint, decimal, json, index, uniqueIndex } from "drizzle-orm/mysql-core";
+import { pgTable, serial, varchar, text, timestamp, boolean, numeric, json, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
 
 export const weatherConditionSchema = z.enum([
   "clear",
@@ -76,49 +77,52 @@ export const citySearchSchema = z.object({
 
 export type CitySearch = z.infer<typeof citySearchSchema>;
 
-// ========== MySQL Database Tables ==========
+// ========== PostgreSQL Database Tables ==========
 
 // USUARIO table
-export const usuarios = mysqlTable("USUARIO", {
-  idUsuario: int("id_usuario").primaryKey().autoincrement(),
+export const usuarios = pgTable("USUARIO", {
+  idUsuario: serial("id_usuario").primaryKey(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   contrasenaHash: varchar("contrasena_hash", { length: 255 }).notNull(),
   nombre: varchar("nombre", { length: 100 }),
-  fechaRegistro: datetime("fecha_registro").default(sql`CURRENT_TIMESTAMP`),
+  fechaRegistro: timestamp("fecha_registro").defaultNow(),
   idiomaPreferido: varchar("idioma_preferido", { length: 5 }).default("es"),
-  estaActivo: tinyint("esta_activo").default(1),
+  unidades: varchar("unidades", { length: 10 }).default("metric"),
+  estaActivo: boolean("esta_activo").default(true),
 });
 
 // UBICACION_ACTUAL table
-export const ubicacionesActuales = mysqlTable("UBICACION_ACTUAL", {
-  usuarioId: int("usuario_id").primaryKey().references(() => usuarios.idUsuario, { onDelete: "cascade" }),
-  latitud: decimal("latitud", { precision: 10, scale: 7 }).notNull(),
-  longitud: decimal("longitud", { precision: 10, scale: 7 }).notNull(),
-  fechaActualizacion: datetime("fecha_actualizacion").default(sql`CURRENT_TIMESTAMP`),
+export const ubicacionesActuales = pgTable("UBICACION_ACTUAL", {
+  usuarioId: serial("usuario_id").primaryKey().references(() => usuarios.idUsuario, { onDelete: "cascade" }),
+  latitud: numeric("latitud", { precision: 10, scale: 7 }).notNull(),
+  longitud: numeric("longitud", { precision: 10, scale: 7 }).notNull(),
+  fechaActualizacion: timestamp("fecha_actualizacion").defaultNow(),
 });
 
 // UBICACION_FAVORITA table
-export const ubicacionesFavoritas = mysqlTable("UBICACION_FAVORITA", {
-  idFavorita: int("id_favorita").primaryKey().autoincrement(),
-  usuarioId: int("usuario_id").notNull().references(() => usuarios.idUsuario, { onDelete: "cascade" }),
-  latitud: decimal("latitud", { precision: 10, scale: 7 }).notNull(),
-  longitud: decimal("longitud", { precision: 10, scale: 7 }).notNull(),
+export const ubicacionesFavoritas = pgTable("UBICACION_FAVORITA", {
+  idFavorita: serial("id_favorita").primaryKey(),
+  usuarioId: serial("usuario_id").notNull().references(() => usuarios.idUsuario, { onDelete: "cascade" }),
+  ciudad: varchar("ciudad", { length: 255 }).notNull(),
+  pais: varchar("pais", { length: 10 }).notNull(),
+  latitud: numeric("latitud", { precision: 10, scale: 7 }).notNull(),
+  longitud: numeric("longitud", { precision: 10, scale: 7 }).notNull(),
   nombreLugar: varchar("nombre_lugar", { length: 255 }).notNull(),
   aliasPersonalizado: varchar("alias_personalizado", { length: 100 }),
-  fechaAgregado: datetime("fecha_agregado").default(sql`CURRENT_TIMESTAMP`),
-  notificarAlertas: tinyint("notificar_alertas").default(1),
+  fechaAgregado: timestamp("fecha_agregado").defaultNow(),
+  notificarAlertas: boolean("notificar_alertas").default(true),
 }, (table) => ({
   usuarioIdIdx: index("idx_usuario_id").on(table.usuarioId),
   uniqueUsuarioLatLon: uniqueIndex("uq_usuario_lat_lon").on(table.usuarioId, table.latitud, table.longitud),
 }));
 
 // CONSULTA_CLIMA table
-export const consultasClima = mysqlTable("CONSULTA_CLIMA", {
-  idConsulta: int("id_consulta").primaryKey().autoincrement(),
-  usuarioId: int("usuario_id").references(() => usuarios.idUsuario, { onDelete: "set null" }),
-  latitud: decimal("latitud", { precision: 10, scale: 7 }).notNull(),
-  longitud: decimal("longitud", { precision: 10, scale: 7 }).notNull(),
-  fechaConsulta: datetime("fecha_consulta").default(sql`CURRENT_TIMESTAMP`),
+export const consultasClima = pgTable("CONSULTA_CLIMA", {
+  idConsulta: serial("id_consulta").primaryKey(),
+  usuarioId: serial("usuario_id").references(() => usuarios.idUsuario, { onDelete: "set null" }),
+  latitud: numeric("latitud", { precision: 10, scale: 7 }).notNull(),
+  longitud: numeric("longitud", { precision: 10, scale: 7 }).notNull(),
+  fechaConsulta: timestamp("fecha_consulta").defaultNow(),
   datosClima: json("datos_clima").notNull(),
 }, (table) => ({
   usuarioFechaIdx: index("idx_usuario_fecha").on(table.usuarioId, table.fechaConsulta),
@@ -162,3 +166,44 @@ export const sesiones = mysqlTable("SESION", {
   expiracionIdx: index("idx_expiracion").on(table.fechaExpiracion),
   activaIdx: index("idx_activa").on(table.activa),
 }));
+
+// ========== Insert Schemas & Types ==========
+
+export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
+  idUsuario: true,
+  fechaRegistro: true,
+  estaActivo: true,
+});
+
+export const insertUbicacionFavoritaSchema = createInsertSchema(ubicacionesFavoritas).omit({
+  idFavorita: true,
+  fechaAgregado: true,
+});
+
+export const insertConsultaClimaSchema = createInsertSchema(consultasClima).omit({
+  idConsulta: true,
+  fechaConsulta: true,
+});
+
+export type Usuario = typeof usuarios.$inferSelect;
+export type InsertUsuario = z.infer<typeof insertUsuarioSchema>;
+
+export type UbicacionFavorita = typeof ubicacionesFavoritas.$inferSelect;
+export type InsertUbicacionFavorita = z.infer<typeof insertUbicacionFavoritaSchema>;
+
+export type ConsultaClima = typeof consultasClima.$inferSelect;
+export type InsertConsultaClima = z.infer<typeof insertConsultaClimaSchema>;
+
+export const registroUsuarioSchema = z.object({
+  email: z.string().email(),
+  contrasena: z.string().min(6),
+  nombre: z.string().min(2).optional(),
+});
+
+export const loginUsuarioSchema = z.object({
+  email: z.string().email(),
+  contrasena: z.string(),
+});
+
+export type RegistroUsuario = z.infer<typeof registroUsuarioSchema>;
+export type LoginUsuario = z.infer<typeof loginUsuarioSchema>;

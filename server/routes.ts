@@ -1,93 +1,78 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { registerUser, loginUser, requireAuth } from "./auth";
 import { fetchWeatherByCoordinates, fetchWeatherByCity, searchCities, getFallbackWeather, generateHistoricalWeather } from "./weather";
 import { db } from "./db";
-import { usuarios } from "@shared/schema";
-import { eq } from "drizzle-orm";
-import bcrypt from "bcryptjs";
+import { registroUsuarioSchema, loginUsuarioSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // ========== AUTHENTICATION ROUTES ==========
   
-  // Register new user
   app.post("/api/auth/register", async (req, res) => {
     if (!db) {
       return res.status(503).json({ error: "Database not available. Authentication requires database connection." });
     }
     
     try {
-      const { email, password, nombre } = req.body;
+      const validation = registroUsuarioSchema.safeParse(req.body);
       
-      if (!email || !password) {
-        return res.status(400).json({ error: "Email y contraseña requeridos" });
+      if (!validation.success) {
+        return res.status(400).json({ error: "Invalid input", details: validation.error.issues });
       }
-
-      // Check if user already exists
-      const existingUser = await db.select().from(usuarios).where(eq(usuarios.email, email)).limit(1);
-      if (existingUser.length > 0) {
-        return res.status(400).json({ error: "El email ya está registrado" });
+      
+      const result = await registerUser(validation.data);
+      
+      if (!result.success) {
+        return res.status(400).json({ error: result.error });
       }
-
-      // Hash password
-      const contrasenaHash = await bcrypt.hash(password, 10);
-
-      // Create user
-      const [newUser] = await db.insert(usuarios).values({
-        email,
-        contrasenaHash,
-        nombre: nombre || null,
+      
+      req.session.userId = result.user!.idUsuario;
+      
+      res.json({ 
+        message: "Usuario registrado exitosamente",
+        user: {
+          id: result.user!.idUsuario,
+          email: result.user!.email,
+          nombre: result.user!.nombre,
+          idioma: result.user!.idiomaPreferido,
+          unidades: result.user!.unidades,
+        }
       });
-
-      res.json({ message: "Usuario registrado exitosamente", userId: newUser.insertId });
     } catch (error) {
       console.error("Registration error:", error);
       res.status(500).json({ error: "Error al registrar usuario" });
     }
   });
 
-  // Login
   app.post("/api/auth/login", async (req, res) => {
     if (!db) {
       return res.status(503).json({ error: "Database not available. Authentication requires database connection." });
     }
     
     try {
-      const { email, password } = req.body;
+      const validation = loginUsuarioSchema.safeParse(req.body);
       
-      if (!email || !password) {
-        return res.status(400).json({ error: "Email y contraseña requeridos" });
+      if (!validation.success) {
+        return res.status(400).json({ error: "Invalid input", details: validation.error.issues });
       }
-
-      // Find user
-      const [user] = await db.select().from(usuarios).where(eq(usuarios.email, email)).limit(1);
       
-      if (!user) {
-        return res.status(401).json({ error: "Credenciales inválidas" });
+      const result = await loginUser(validation.data);
+      
+      if (!result.success) {
+        return res.status(401).json({ error: result.error });
       }
-
-      // Check if user is active
-      if (!user.estaActivo) {
-        return res.status(401).json({ error: "Cuenta desactivada" });
-      }
-
-      // Verify password
-      const validPassword = await bcrypt.compare(password, user.contrasenaHash);
-      if (!validPassword) {
-        return res.status(401).json({ error: "Credenciales inválidas" });
-      }
-
-      // Store user ID in session (will be added with express-session middleware)
-      if (req.session) {
-        req.session.userId = user.idUsuario;
-      }
-
+      
+      req.session.userId = result.user!.idUsuario;
+      
       res.json({ 
         message: "Login exitoso",
         user: {
-          id: user.idUsuario,
-          email: user.email,
-          nombre: user.nombre,
+          id: result.user!.idUsuario,
+          email: result.user!.email,
+          nombre: result.user!.nombre,
+          idioma: result.user!.idiomaPreferido,
+          unidades: result.user!.unidades,
         }
       });
     } catch (error) {
@@ -96,10 +81,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Logout
   app.post("/api/auth/logout", async (req, res) => {
     if (req.session) {
-      req.session.destroy((err) => {
+      req.session.destroy((err: any) => {
         if (err) {
           return res.status(500).json({ error: "Error al cerrar sesión" });
         }
@@ -110,7 +94,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get current user
   app.get("/api/auth/me", async (req, res) => {
     if (!db) {
       return res.status(503).json({ error: "Database not available. Authentication requires database connection." });
@@ -121,21 +104,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "No autenticado" });
       }
 
-      const [user] = await db.select({
-        id: usuarios.idUsuario,
-        email: usuarios.email,
-        nombre: usuarios.nombre,
-        idioma: usuarios.idiomaPreferido,
-      }).from(usuarios).where(eq(usuarios.idUsuario, req.session.userId)).limit(1);
+      const user = await storage.getUsuarioById(req.session.userId);
 
       if (!user) {
         return res.status(401).json({ error: "Usuario no encontrado" });
       }
 
-      res.json({ user });
+      res.json({ 
+        user: {
+          id: user.idUsuario,
+          email: user.email,
+          nombre: user.nombre,
+          idioma: user.idiomaPreferido,
+          unidades: user.unidades,
+        }
+      });
     } catch (error) {
       console.error("Get current user error:", error);
       res.status(500).json({ error: "Error al obtener usuario" });
+    }
+  });
+
+  // ========== FAVORITES ROUTES ==========
+  
+  app.get("/api/favorites", requireAuth, async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const favoritos = await storage.getFavoritosByUsuario(req.session.userId!);
+      
+      const favoritosFormatted = favoritos.map(fav => ({
+        city: fav.ciudad,
+        country: fav.pais,
+        key: `${fav.ciudad.toLowerCase()}-${fav.pais.toLowerCase()}`,
+        lat: Number(fav.latitud),
+        lon: Number(fav.longitud),
+      }));
+      
+      res.json(favoritosFormatted);
+    } catch (error) {
+      console.error("Get favorites error:", error);
+      res.status(500).json({ error: "Error al obtener favoritos" });
+    }
+  });
+  
+  app.post("/api/favorites", requireAuth, async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const { city, country, lat, lon } = req.body;
+      
+      if (!city || !country || lat === undefined || lon === undefined) {
+        return res.status(400).json({ error: "City, country, lat, and lon are required" });
+      }
+      
+      const favorito = await storage.addFavorito({
+        usuarioId: req.session.userId!,
+        ciudad: city,
+        pais: country,
+        latitud: lat.toString(),
+        longitud: lon.toString(),
+        nombreLugar: `${city}, ${country}`,
+      });
+      
+      res.json({ 
+        message: "Favorito agregado exitosamente",
+        favorito: {
+          city: favorito.ciudad,
+          country: favorito.pais,
+          key: `${favorito.ciudad.toLowerCase()}-${favorito.pais.toLowerCase()}`,
+        }
+      });
+    } catch (error) {
+      console.error("Add favorite error:", error);
+      res.status(500).json({ error: "Error al agregar favorito" });
+    }
+  });
+  
+  app.delete("/api/favorites/:ciudad/:pais", requireAuth, async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const { ciudad, pais } = req.params;
+      
+      await storage.removeFavorito(req.session.userId!, ciudad, pais);
+      
+      res.json({ message: "Favorito eliminado exitosamente" });
+    } catch (error) {
+      console.error("Remove favorite error:", error);
+      res.status(500).json({ error: "Error al eliminar favorito" });
+    }
+  });
+
+  // ========== USER SETTINGS ROUTES ==========
+  
+  app.patch("/api/user/settings", requireAuth, async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const { idioma, unidades } = req.body;
+      
+      const config: { idiomaPreferido?: string; unidades?: string } = {};
+      if (idioma) config.idiomaPreferido = idioma;
+      if (unidades) config.unidades = unidades;
+      
+      await storage.updateUsuarioConfig(req.session.userId!, config);
+      
+      res.json({ message: "Configuración actualizada exitosamente" });
+    } catch (error) {
+      console.error("Update settings error:", error);
+      res.status(500).json({ error: "Error al actualizar configuración" });
     }
   });
 
