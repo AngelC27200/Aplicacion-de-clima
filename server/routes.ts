@@ -5,6 +5,7 @@ import { registerUser, loginUser, requireAuth, verifyEmail, requestPasswordReset
 import { fetchWeatherByCoordinates, fetchWeatherByCity, searchCities, getFallbackWeather, generateHistoricalWeather } from "./weather";
 import { db } from "./db";
 import { registroUsuarioSchema, loginUsuarioSchema } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // ========== AUTHENTICATION ROUTES ==========
@@ -37,6 +38,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           nombre: result.user!.nombre,
           idioma: result.user!.idioma,
           unidades: result.user!.unidades,
+          notificarAlertas: result.user!.notificarAlertas ?? true,
         }
       });
     } catch (error) {
@@ -73,6 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           nombre: result.user!.nombre,
           idioma: result.user!.idioma,
           unidades: result.user!.unidades,
+          notificarAlertas: result.user!.notificarAlertas ?? true,
         }
       });
     } catch (error) {
@@ -111,13 +114,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.json({ 
-        user: {
-          id: user.id,
-          email: user.email,
-          nombre: user.nombre,
-          idioma: user.idioma,
-          unidades: user.unidades,
-        }
+        id: user.id,
+        email: user.email,
+        nombre: user.nombre,
+        idioma: user.idioma,
+        unidades: user.unidades,
+        notificarAlertas: user.notificarAlertas ?? true,
       });
     } catch (error) {
       console.error("Get current user error:", error);
@@ -279,7 +281,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      const { idioma, unidades, notificarAlertas } = req.body;
+      // Validar el payload con Zod
+      const updateSettingsSchema = z.object({
+        idioma: z.enum(["es", "en"]).optional(),
+        unidades: z.enum(["metric", "imperial"]).optional(),
+        notificarAlertas: z.boolean().optional(),
+      });
+      
+      const validation = updateSettingsSchema.safeParse(req.body);
+      
+      if (!validation.success) {
+        return res.status(400).json({ error: "Invalid input", details: validation.error.issues });
+      }
+      
+      const { idioma, unidades, notificarAlertas } = validation.data;
       
       const config: { idioma?: string; unidades?: string; notificarAlertas?: boolean } = {};
       if (idioma !== undefined) config.idioma = idioma;
