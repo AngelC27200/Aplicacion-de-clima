@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { registerUser, loginUser, requireAuth } from "./auth";
+import { registerUser, loginUser, requireAuth, verifyEmail, requestPasswordReset, resetPassword } from "./auth";
 import { fetchWeatherByCoordinates, fetchWeatherByCity, searchCities, getFallbackWeather, generateHistoricalWeather } from "./weather";
 import { db } from "./db";
 import { registroUsuarioSchema, loginUsuarioSchema } from "@shared/schema";

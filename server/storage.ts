@@ -11,10 +11,19 @@ import type {
 
 export interface IStorage {
   // Usuario methods
-  createUsuario(usuario: InsertUsuario): Promise<Usuario>;
+  createUsuario(usuario: any): Promise<Usuario>;
   getUsuarioByEmail(email: string): Promise<Usuario | undefined>;
   getUsuarioById(id: number): Promise<Usuario | undefined>;
   updateUsuarioConfig(id: number, config: { idioma?: string; unidades?: string }): Promise<void>;
+  
+  // Email verification methods
+  getUsuarioByVerificationToken(token: string): Promise<Usuario | undefined>;
+  markEmailVerified(id: number): Promise<void>;
+  
+  // Password reset methods
+  setPasswordResetToken(id: number, token: string, expiration: string): Promise<void>;
+  getUsuarioByResetToken(token: string): Promise<Usuario | undefined>;
+  updatePassword(id: number, passwordHash: string): Promise<void>;
   
   // Favoritos methods
   getFavoritosByUsuario(usuarioId: number): Promise<UbicacionFavorita[]>;
@@ -160,6 +169,80 @@ export class MySQLStorage implements IStorage {
       .limit(limit);
     
     return result;
+  }
+
+  // Email verification methods
+  async getUsuarioByVerificationToken(token: string): Promise<Usuario | undefined> {
+    if (!db) {
+      throw new Error("Database not connected");
+    }
+    
+    const result = await db
+      .select()
+      .from(schema.usuarios)
+      .where(eq(schema.usuarios.tokenVerificacion, token))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async markEmailVerified(id: number): Promise<void> {
+    if (!db) {
+      throw new Error("Database not connected");
+    }
+    
+    await db
+      .update(schema.usuarios)
+      .set({ 
+        emailVerificado: true,
+        tokenVerificacion: null,
+        tokenExpiracion: null,
+      })
+      .where(eq(schema.usuarios.id, id));
+  }
+
+  // Password reset methods
+  async setPasswordResetToken(id: number, token: string, expiration: string): Promise<void> {
+    if (!db) {
+      throw new Error("Database not connected");
+    }
+    
+    await db
+      .update(schema.usuarios)
+      .set({ 
+        tokenRecuperacion: token,
+        tokenExpiracion: expiration,
+      })
+      .where(eq(schema.usuarios.id, id));
+  }
+
+  async getUsuarioByResetToken(token: string): Promise<Usuario | undefined> {
+    if (!db) {
+      throw new Error("Database not connected");
+    }
+    
+    const result = await db
+      .select()
+      .from(schema.usuarios)
+      .where(eq(schema.usuarios.tokenRecuperacion, token))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async updatePassword(id: number, passwordHash: string): Promise<void> {
+    if (!db) {
+      throw new Error("Database not connected");
+    }
+    
+    await db
+      .update(schema.usuarios)
+      .set({ 
+        contrasenaHash: passwordHash,
+        tokenRecuperacion: null,
+        tokenExpiracion: null,
+      })
+      .where(eq(schema.usuarios.id, id));
   }
 }
 
