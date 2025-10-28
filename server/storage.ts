@@ -21,7 +21,7 @@ export interface IStorage {
   markEmailVerified(id: number): Promise<void>;
   
   // Password reset methods
-  setPasswordResetToken(id: number, token: string, expiration: string): Promise<void>;
+  setPasswordResetToken(id: number, token: string, expiration: Date): Promise<void>;
   getUsuarioByResetToken(token: string): Promise<Usuario | undefined>;
   updatePassword(id: number, passwordHash: string): Promise<void>;
   
@@ -202,7 +202,7 @@ export class MySQLStorage implements IStorage {
   }
 
   // Password reset methods
-  async setPasswordResetToken(id: number, token: string, expiration: string): Promise<void> {
+  async setPasswordResetToken(id: number, token: string, expiration: Date): Promise<void> {
     if (!db) {
       throw new Error("Database not connected");
     }

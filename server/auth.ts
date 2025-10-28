@@ -39,7 +39,7 @@ export async function registerUser(data: RegistroUsuario): Promise<{ success: bo
       idioma: "es",
       unidades: "metric",
       tokenVerificacion: verificationToken,
-      tokenExpiracion: tokenExpiration.toISOString(),
+      tokenExpiracion: tokenExpiration,
     });
     
     // Enviar email de confirmación
@@ -98,7 +98,7 @@ export async function requestPasswordReset(email: string): Promise<{ success: bo
     const tokenExpiration = new Date();
     tokenExpiration.setHours(tokenExpiration.getHours() + 1);
     
-    await storage.setPasswordResetToken(user.id, resetToken, tokenExpiration.toISOString());
+    await storage.setPasswordResetToken(user.id, resetToken, tokenExpiration);
     
     // Enviar email de recuperación
     try {

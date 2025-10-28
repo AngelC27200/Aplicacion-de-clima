@@ -72,6 +72,27 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     },
   });
 
+  const forgotPasswordMutation = useMutation({
+    mutationFn: async (email: string) => {
+      const response = await apiRequest("POST", "/api/auth/forgot-password", { email });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Email enviado",
+        description: "Revisa tu correo para restablecer tu contraseña",
+      });
+      setActiveTab("login");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "No se pudo enviar el email",
+        variant: "destructive",
+      });
+    },
+  });
+
   const resetForm = () => {
     setEmail("");
     setPassword("");
@@ -126,10 +147,15 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   };
 
   const handleForgotPassword = () => {
-    toast({
-      title: t.forgotPasswordTitle,
-      description: t.forgotPasswordMessage,
-    });
+    if (!email) {
+      toast({
+        title: "Email requerido",
+        description: "Por favor ingresa tu email para recuperar tu contraseña",
+        variant: "destructive",
+      });
+      return;
+    }
+    forgotPasswordMutation.mutate(email);
   };
 
   return (

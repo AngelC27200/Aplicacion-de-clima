@@ -27,15 +27,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: result.error });
       }
       
-      req.session.userId = result.user!.idUsuario;
+      req.session.userId = result.user!.id;
       
       res.json({ 
         message: "Usuario registrado exitosamente",
         user: {
-          id: result.user!.idUsuario,
+          id: result.user!.id,
           email: result.user!.email,
           nombre: result.user!.nombre,
-          idioma: result.user!.idiomaPreferido,
+          idioma: result.user!.idioma,
           unidades: result.user!.unidades,
         }
       });
@@ -63,15 +63,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: result.error });
       }
       
-      req.session.userId = result.user!.idUsuario;
+      req.session.userId = result.user!.id;
       
       res.json({ 
         message: "Login exitoso",
         user: {
-          id: result.user!.idUsuario,
+          id: result.user!.id,
           email: result.user!.email,
           nombre: result.user!.nombre,
-          idioma: result.user!.idiomaPreferido,
+          idioma: result.user!.idioma,
           unidades: result.user!.unidades,
         }
       });
@@ -112,16 +112,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ 
         user: {
-          id: user.idUsuario,
+          id: user.id,
           email: user.email,
           nombre: user.nombre,
-          idioma: user.idiomaPreferido,
+          idioma: user.idioma,
           unidades: user.unidades,
         }
       });
     } catch (error) {
       console.error("Get current user error:", error);
       res.status(500).json({ error: "Error al obtener usuario" });
+    }
+  });
+
+  // Email verification route
+  app.get("/api/auth/verify/:token", async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const { token } = req.params;
+      const result = await verifyEmail(token);
+      
+      if (result.success) {
+        res.json({ message: result.message });
+      } else {
+        res.status(400).json({ error: result.message });
+      }
+    } catch (error) {
+      console.error("Email verification error:", error);
+      res.status(500).json({ error: "Error al verificar email" });
+    }
+  });
+
+  // Password reset request
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: "Email is required" });
+      }
+      
+      const result = await requestPasswordReset(email);
+      res.json({ message: result.message });
+    } catch (error) {
+      console.error("Password reset request error:", error);
+      res.status(500).json({ error: "Error al procesar solicitud" });
+    }
+  });
+
+  // Password reset
+  app.post("/api/auth/reset-password/:token", async (req, res) => {
+    if (!db) {
+      return res.status(503).json({ error: "Database not available" });
+    }
+    
+    try {
+      const { token } = req.params;
+      const { password } = req.body;
+      
+      if (!password || password.length < 6) {
+        return res.status(400).json({ error: "Password must be at least 6 characters" });
+      }
+      
+      const result = await resetPassword(token, password);
+      
+      if (result.success) {
+        res.json({ message: result.message });
+      } else {
+        res.status(400).json({ error: result.message });
+      }
+    } catch (error) {
+      console.error("Password reset error:", error);
+      res.status(500).json({ error: "Error al resetear contraseña" });
     }
   });
 
