@@ -1,5 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { Pool } from "pg";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -7,18 +9,37 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || "iweather-secret-key-change-in-production",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    },
-  })
-);
+// Session configuration
+const PgSession = connectPg(session);
+const sessionConfig: session.SessionOptions = {
+  secret: process.env.SESSION_SECRET || "iweather-secret-key-change-in-production",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  },
+};
+
+// Use PostgreSQL session store if DATABASE_URL is available
+if (process.env.DATABASE_URL) {
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+  });
+  
+  sessionConfig.store = new PgSession({
+    pool,
+    tableName: 'session',
+    createTableIfMissing: true,
+  });
+  
+  log("✓ Using PostgreSQL session store");
+} else {
+  log("ℹ Using memory session store (sessions will be lost on restart)");
+}
+
+app.use(session(sessionConfig));
 
 app.use((req, res, next) => {
   const start = Date.now();

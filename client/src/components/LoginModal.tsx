@@ -27,7 +27,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   const queryClient = useQueryClient();
 
   const loginMutation = useMutation({
-    mutationFn: async (data: { email: string; password: string }) => {
+    mutationFn: async (data: { email: string; contrasena: string }) => {
       const response = await apiRequest("POST", "/api/auth/login", data);
       return response.json();
     },
@@ -50,7 +50,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   });
 
   const registerMutation = useMutation({
-    mutationFn: async (data: { email: string; password: string; nombre?: string }) => {
+    mutationFn: async (data: { email: string; contrasena: string; nombre?: string }) => {
       const response = await apiRequest("POST", "/api/auth/register", data);
       return response.json();
     },
@@ -89,7 +89,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       });
       return;
     }
-    loginMutation.mutate({ email, password });
+    loginMutation.mutate({ email, contrasena: password });
   };
 
   const handleRegister = (e: React.FormEvent) => {
@@ -122,7 +122,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       return;
     }
 
-    registerMutation.mutate({ email, password, nombre: nombre || undefined });
+    registerMutation.mutate({ email, contrasena: password, nombre: nombre || undefined });
   };
 
   const handleForgotPassword = () => {

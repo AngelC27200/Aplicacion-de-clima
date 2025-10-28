@@ -1,4 +1,4 @@
-import { Menu, Search, MapPin, X, Crosshair, Star, Settings } from "lucide-react";
+import { Menu, Search, MapPin, X, Crosshair, Star, Settings, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useFavorites } from "@/hooks/use-favorites";
+import { useAuth } from "@/hooks/use-auth";
 import { useSettings } from "@/contexts/SettingsContext";
 import { translations } from "@/lib/translations";
 import { useQuery } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ interface HeaderProps {
 
 export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLocation }: HeaderProps) {
   const { favorites } = useFavorites();
+  const { user, isAuthenticated, logout } = useAuth();
   const { language } = useSettings();
   const t = translations[language];
   const [searchOpen, setSearchOpen] = useState(false);
@@ -214,7 +216,7 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
                         <div>
                           <div className="font-medium text-sm">{city.city}</div>
                           <div className="text-xs text-muted-foreground">
-                            {city.state ? `${city.state}, ${city.country}` : city.country}
+                            {city.country}
                           </div>
                         </div>
                       </button>
@@ -233,13 +235,38 @@ export function Header({ onCitySelect, onLoginClick, onSettingsClick, onUseMyLoc
             )}
           </div>
 
-          <Button
-            variant="outline"
-            onClick={onLoginClick}
-            data-testid="button-login"
-          >
-            {t.login}
-          </Button>
+          {isAuthenticated ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  data-testid="button-user-menu"
+                >
+                  <User className="h-4 w-4 mr-2" />
+                  {user?.nombre || user?.email}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => logout()}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  {t.logout}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={onLoginClick}
+              data-testid="button-login"
+            >
+              {t.login}
+            </Button>
+          )}
         </div>
       </div>
     </header>
