@@ -14,7 +14,7 @@ export interface IStorage {
   createUsuario(usuario: InsertUsuario): Promise<Usuario>;
   getUsuarioByEmail(email: string): Promise<Usuario | undefined>;
   getUsuarioById(id: number): Promise<Usuario | undefined>;
-  updateUsuarioConfig(id: number, config: { idiomaPreferido?: string; unidades?: string }): Promise<void>;
+  updateUsuarioConfig(id: number, config: { idioma?: string; unidades?: string }): Promise<void>;
   
   // Favoritos methods
   getFavoritosByUsuario(usuarioId: number): Promise<UbicacionFavorita[]>;
@@ -32,8 +32,8 @@ export class MySQLStorage implements IStorage {
       throw new Error("Database not connected");
     }
     
-    const result = await db.insert(schema.usuarios).values(usuario);
-    const insertId = result[0].insertId;
+    const result: any = await db.insert(schema.usuarios).values(usuario);
+    const insertId = result.insertId;
     
     const newUser = await this.getUsuarioById(Number(insertId));
     if (!newUser) {
@@ -65,7 +65,7 @@ export class MySQLStorage implements IStorage {
     const result = await db
       .select()
       .from(schema.usuarios)
-      .where(eq(schema.usuarios.idUsuario, id))
+      .where(eq(schema.usuarios.id, id))
       .limit(1);
     
     return result[0];
@@ -73,7 +73,7 @@ export class MySQLStorage implements IStorage {
 
   async updateUsuarioConfig(
     id: number, 
-    config: { idiomaPreferido?: string; unidades?: string }
+    config: { idioma?: string; unidades?: string }
   ): Promise<void> {
     if (!db) {
       throw new Error("Database not connected");
@@ -82,7 +82,7 @@ export class MySQLStorage implements IStorage {
     await db
       .update(schema.usuarios)
       .set(config)
-      .where(eq(schema.usuarios.idUsuario, id));
+      .where(eq(schema.usuarios.id, id));
   }
 
   async getFavoritosByUsuario(usuarioId: number): Promise<UbicacionFavorita[]> {
@@ -104,16 +104,16 @@ export class MySQLStorage implements IStorage {
       throw new Error("Database not connected");
     }
     
-    const result = await db
+    const result: any = await db
       .insert(schema.ubicacionesFavoritas)
       .values(favorito);
     
-    const insertId = result[0].insertId;
+    const insertId = result.insertId;
     
     const newFavorito = await db
       .select()
       .from(schema.ubicacionesFavoritas)
-      .where(eq(schema.ubicacionesFavoritas.idFavorita, Number(insertId)))
+      .where(eq(schema.ubicacionesFavoritas.id, Number(insertId)))
       .limit(1);
     
     return newFavorito[0];
