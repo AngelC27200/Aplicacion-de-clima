@@ -89,6 +89,11 @@ export const usuarios = mysqlTable("usuarios", {
   idioma: varchar("idioma", { length: 5 }).default("es"),
   unidades: varchar("unidades", { length: 10 }).default("metric"),
   estaActivo: boolean("esta_activo").default(true),
+  emailVerificado: boolean("email_verificado").default(false),
+  tokenVerificacion: varchar("token_verificacion", { length: 255 }),
+  tokenRecuperacion: varchar("token_recuperacion", { length: 255 }),
+  tokenExpiracion: datetime("token_expiracion"),
+  notificarAlertas: boolean("notificar_alertas").default(true),
 });
 
 // UBICACION_FAVORITA table
