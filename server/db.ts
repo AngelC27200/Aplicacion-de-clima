@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import * as schema from "@shared/schema";
 
 // Database connection
@@ -9,11 +9,9 @@ let db: any = null;
 async function initializeDatabase() {
   if (process.env.DATABASE_URL) {
     try {
-      const pool = new Pool({
-        connectionString: process.env.DATABASE_URL,
-      });
-      db = drizzle(pool, { schema });
-      console.log("✓ Database connected successfully (PostgreSQL)");
+      const connection = await mysql.createPool(process.env.DATABASE_URL);
+      db = drizzle(connection, { schema, mode: "default" });
+      console.log("✓ Database connected successfully (MySQL)");
     } catch (error) {
       console.warn("⚠ Database connection failed, continuing without database");
       console.warn("App will work using localStorage for data persistence");

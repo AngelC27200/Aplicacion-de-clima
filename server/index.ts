@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
-import connectPg from "connect-pg-simple";
-import { Pool } from "pg";
+import MySQLStore from "express-mysql-session";
+import mysql from "mysql2/promise";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 // Session configuration
-const PgSession = connectPg(session);
+const MySQLSessionStore = MySQLStore(session);
 const sessionConfig: session.SessionOptions = {
   secret: process.env.SESSION_SECRET || "iweather-secret-key-change-in-production",
   resave: false,
@@ -22,19 +22,13 @@ const sessionConfig: session.SessionOptions = {
   },
 };
 
-// Use PostgreSQL session store if DATABASE_URL is available
+// Use MySQL session store if DATABASE_URL is available
 if (process.env.DATABASE_URL) {
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
+  const connection = mysql.createPool(process.env.DATABASE_URL);
   
-  sessionConfig.store = new PgSession({
-    pool,
-    tableName: 'session',
-    createTableIfMissing: true,
-  });
+  sessionConfig.store = new MySQLSessionStore({}, connection);
   
-  log("✓ Using PostgreSQL session store");
+  log("✓ Using MySQL session store");
 } else {
   log("ℹ Using memory session store (sessions will be lost on restart)");
 }

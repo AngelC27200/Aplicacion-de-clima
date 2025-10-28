@@ -21,19 +21,21 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (October 2025)
 
-### Extended Forecast to 15 Days (Latest)
+### MySQL Authentication System (Latest)
+- **Real Authentication**: Implemented complete MySQL-based user registration, login, and session management
+- **Backend**: Created auth system with bcrypt password hashing, session storage, and protected routes
+- **Database Tables**: usuarios, ubicaciones_favoritas, consultas_clima, sessions (MySQL)
+- **Frontend Integration**: useAuth() hook, functional LoginModal, Header with user menu and logout
+- **Data Migration**: Favorites and settings sync between localStorage (unauthenticated) and MySQL (authenticated)
+- **Protected Routes**: Favorites and settings API routes require authentication via requireAuth middleware
+- **Session Store**: express-mysql-session for persistent sessions across server restarts
+
+### Extended Forecast to 15 Days
 - **Forecast Length**: Changed from 7-day to 15-day forecast
 - **API Integration**: First 5 days from OpenWeather API (real data)
 - **Extended Data**: Days 6-15 generated using patterns from first 5 days
 - **Fallback Data**: All fallback weather data updated with 15-day forecasts
 - **Translations**: Updated "Pronóstico de 7 días" → "Pronóstico de 15 días" (ES/EN)
-
-### Database Made Optional
-- **Optional MySQL**: App now works without database using localStorage
-- **Graceful Fallback**: Database errors no longer crash the application
-- **Weather Features**: All weather features work without database
-- **Auth Requirement**: Only authentication requires MySQL database
-- **Easy Deployment**: Simpler local deployment without database setup
 
 ### Historical Weather Data Implementation
 - **Backend**: Added `/api/weather/historical` endpoint with deterministic data generation

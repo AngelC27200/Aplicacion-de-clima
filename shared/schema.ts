@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pgTable, serial, varchar, text, timestamp, boolean, decimal, json, index, uniqueIndex, integer } from "drizzle-orm/pg-core";
+import { mysqlTable, serial, varchar, text, datetime, boolean, decimal, json, index, uniqueIndex, int } from "drizzle-orm/mysql-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
@@ -77,42 +77,42 @@ export const citySearchSchema = z.object({
 
 export type CitySearch = z.infer<typeof citySearchSchema>;
 
-// ========== PostgreSQL Database Tables ==========
+// ========== MySQL Database Tables ==========
 
 // USUARIO table
-export const usuarios = pgTable("usuarios", {
+export const usuarios = mysqlTable("usuarios", {
   id: serial("id").primaryKey(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   contrasenaHash: varchar("contrasena_hash", { length: 255 }).notNull(),
   nombre: varchar("nombre", { length: 100 }),
-  fechaRegistro: timestamp("fecha_registro").defaultNow(),
+  fechaRegistro: datetime("fecha_registro").default(sql`CURRENT_TIMESTAMP`),
   idioma: varchar("idioma", { length: 5 }).default("es"),
   unidades: varchar("unidades", { length: 10 }).default("metric"),
   estaActivo: boolean("esta_activo").default(true),
 });
 
 // UBICACION_FAVORITA table
-export const ubicacionesFavoritas = pgTable("ubicaciones_favoritas", {
+export const ubicacionesFavoritas = mysqlTable("ubicaciones_favoritas", {
   id: serial("id").primaryKey(),
-  usuarioId: integer("usuario_id").notNull().references(() => usuarios.id, { onDelete: "cascade" }),
+  usuarioId: int("usuario_id").notNull().references(() => usuarios.id, { onDelete: "cascade" }),
   ciudad: varchar("ciudad", { length: 255 }).notNull(),
   pais: varchar("pais", { length: 10 }).notNull(),
   latitud: decimal("latitud", { precision: 10, scale: 7 }).notNull(),
   longitud: decimal("longitud", { precision: 10, scale: 7 }).notNull(),
   nombreLugar: varchar("nombre_lugar", { length: 255 }).notNull(),
-  fechaAgregado: timestamp("fecha_agregado").defaultNow(),
+  fechaAgregado: datetime("fecha_agregado").default(sql`CURRENT_TIMESTAMP`),
 }, (table) => ({
   usuarioIdIdx: index("idx_usuario_id_favoritas").on(table.usuarioId),
   uniqueUsuarioLatLon: uniqueIndex("uq_usuario_lat_lon").on(table.usuarioId, table.latitud, table.longitud),
 }));
 
 // CONSULTA_CLIMA table
-export const consultasClima = pgTable("consultas_clima", {
+export const consultasClima = mysqlTable("consultas_clima", {
   id: serial("id").primaryKey(),
-  usuarioId: integer("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
+  usuarioId: int("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
   latitud: decimal("latitud", { precision: 10, scale: 7 }).notNull(),
   longitud: decimal("longitud", { precision: 10, scale: 7 }).notNull(),
-  fechaConsulta: timestamp("fecha_consulta").defaultNow(),
+  fechaConsulta: datetime("fecha_consulta").default(sql`CURRENT_TIMESTAMP`),
   ipAddress: varchar("ip_address", { length: 45 }),
   userAgent: text("user_agent"),
   datosClima: json("datos_clima"),
@@ -121,14 +121,12 @@ export const consultasClima = pgTable("consultas_clima", {
   fechaConsultaIdx: index("idx_fecha_consulta").on(table.fechaConsulta),
 }));
 
-// SESION table (express-session compatible with connect-pg-simple)
-export const sesiones = pgTable("session", {
-  sid: varchar("sid").primaryKey(),
-  sess: json("sess").notNull(),
-  expire: timestamp("expire").notNull(),
-}, (table) => ({
-  expireIdx: index("idx_session_expire").on(table.expire),
-}));
+// SESION table for express-mysql-session
+export const sesiones = mysqlTable("sessions", {
+  sessionId: varchar("session_id", { length: 128 }).primaryKey(),
+  expires: int("expires").notNull(),
+  data: text("data"),
+});
 
 // ========== Drizzle Zod Schemas ==========
 
@@ -156,3 +154,19 @@ export type Usuario = typeof usuarios.$inferSelect;
 export type UbicacionFavorita = typeof ubicacionesFavoritas.$inferSelect;
 export type ConsultaClima = typeof consultasClima.$inferSelect;
 export type Sesion = typeof sesiones.$inferSelect;
+
+// ========== Auth Schemas ==========
+
+export const registroUsuarioSchema = z.object({
+  email: z.string().email("Email inválido"),
+  contrasena: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+});
+
+export const loginUsuarioSchema = z.object({
+  email: z.string().email("Email inválido"),
+  contrasena: z.string().min(1, "La contraseña es requerida"),
+});
+
+export type RegistroUsuario = z.infer<typeof registroUsuarioSchema>;
+export type LoginUsuario = z.infer<typeof loginUsuarioSchema>;
