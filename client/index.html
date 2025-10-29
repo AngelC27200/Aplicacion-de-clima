@@ -8,6 +8,30 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- 🛡️ PATCH CRÍTICO - DEBE IR EN HEAD PARA EJECUTARSE PRIMERO -->
+    <script>
+    // PATCH QUE SE EJECUTA INMEDIATAMENTE
+    (function() {
+      'use strict';
+      const originalMap = Array.prototype.map;
+      Array.prototype.map = function(callback) {
+        if (this == null || this === undefined) {
+          return [];
+        }
+        return originalMap.call(this, callback);
+      };
+      
+      const originalToLowerCase = String.prototype.toLowerCase;
+      String.prototype.toLowerCase = function() {
+        if (this == null || this === undefined) {
+          return '';
+        }
+        return originalToLowerCase.call(this);
+      };
+      console.log('🛡️ Patch aplicado INMEDIATAMENTE');
+    })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

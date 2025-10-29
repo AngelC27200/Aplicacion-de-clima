@@ -222,25 +222,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   app.post("/api/favorites", requireAuth, async (req, res) => {
-    if (!db) {
-      return res.status(503).json({ error: "Database not available" });
-    }
+    console.log('🎯 INICIANDO GUARDADO DE FAVORITO');
     
     try {
+      console.log('1. 📥 BODY recibido:', JSON.stringify(req.body, null, 2));
+      console.log('2. 👤 USER ID de sesión:', req.session.userId);
+      console.log('3. 🔐 Sesión completa:', req.session);
+      
       const { city, country, lat, lon } = req.body;
       
+      console.log('4. 📋 CAMPOS extraídos:', { city, country, lat, lon });
+      
+      // Validación
       if (!city || !country || lat === undefined || lon === undefined) {
-        return res.status(400).json({ error: "City, country, lat, and lon are required" });
+        console.log('❌ ERROR: Faltan campos requeridos');
+        return res.status(400).json({ 
+          error: "City, country, lat, and lon are required",
+          received: { city, country, lat, lon }
+        });
       }
       
-      const favorito = await storage.addFavorito({
+      console.log('5. ✅ VALIDACIÓN EXITOSA');
+      
+      // Verificar que el usuario existe en la BD
+      console.log('6. 🔍 Buscando usuario en BD...');
+      const usuario = await storage.getUsuarioById(req.session.userId!);
+      console.log('7. 👤 Usuario encontrado:', usuario);
+      
+      if (!usuario) {
+        console.log('❌ ERROR: Usuario no existe en BD');
+        return res.status(401).json({ error: "Usuario no válido" });
+      }
+      
+      console.log('8. 💾 Preparando datos para guardar...');
+      const favoritoData = {
         usuarioId: req.session.userId!,
         ciudad: city,
         pais: country,
         latitud: lat.toString(),
         longitud: lon.toString(),
         nombreLugar: `${city}, ${country}`,
-      });
+      };
+      
+      console.log('9. 📝 Datos del favorito:', favoritoData);
+      
+      console.log('10. 🗄️  Llamando a storage.addFavorito...');
+      const favorito = await storage.addFavorito(favoritoData);
+      
+      console.log('11. ✅ FAVORITO GUARDADO EN BD:', favorito);
       
       res.json({ 
         message: "Favorito agregado exitosamente",
@@ -250,8 +279,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           key: `${favorito.ciudad.toLowerCase()}-${favorito.pais.toLowerCase()}`,
         }
       });
+      
+      console.log('12. 🎉 RESPUESTA ENVIADA AL CLIENTE');
+      
     } catch (error) {
-      console.error("Add favorite error:", error);
+      console.error('💥 ERROR CRÍTICO en add favorite:', error);
+      console.error('💥 Stack trace:', error.stack);
       res.status(500).json({ error: "Error al agregar favorito" });
     }
   });

@@ -37,8 +37,10 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
   const tempUnit = getTemperatureUnit(units);
   const speedUnit = getSpeedUnit(units);
   
-  const maxTemp = Math.max(...hourlyData.map((d) => d.temperature));
-  const minTemp = Math.min(...hourlyData.map((d) => d.temperature));
+  // ✅ CORREGIDO: Protección contra undefined
+  const safeHourlyData = hourlyData || [];
+  const maxTemp = safeHourlyData.length > 0 ? Math.max(...safeHourlyData.map((d) => d.temperature)) : 0;
+  const minTemp = safeHourlyData.length > 0 ? Math.min(...safeHourlyData.map((d) => d.temperature)) : 0;
   const tempRange = maxTemp - minTemp || 1;
 
   const getYPosition = (temp: number) => {
@@ -81,8 +83,8 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
                 <path
                   d={`
                     M 0,100
-                    ${hourlyData.map((d, i) => {
-                      const x = (i / (hourlyData.length - 1)) * 100;
+                    ${safeHourlyData.map((d, i) => {
+                      const x = (i / (safeHourlyData.length - 1 || 1)) * 100;
                       const y = getYPosition(d.temperature);
                       return `L ${x},${y}`;
                     }).join(" ")}
@@ -94,8 +96,8 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
                 
                 {/* Temperature curve */}
                 <path
-                  d={hourlyData.map((d, i) => {
-                    const x = (i / (hourlyData.length - 1)) * 100;
+                  d={safeHourlyData.map((d, i) => {
+                    const x = (i / (safeHourlyData.length - 1 || 1)) * 100;
                     const y = getYPosition(d.temperature);
                     return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
                   }).join(" ")}
@@ -110,8 +112,8 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
               {/* Interactive points with tooltips */}
               <TooltipProvider>
                 <div className="absolute inset-0">
-                  {hourlyData.map((d, i) => {
-                    const x = (i / (hourlyData.length - 1)) * 100;
+                  {safeHourlyData.map((d, i) => {
+                    const x = (i / (safeHourlyData.length - 1 || 1)) * 100;
                     const y = getYPosition(d.temperature);
                     
                     return (
@@ -151,11 +153,11 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
 
             {/* Hour labels at bottom */}
             <div className="absolute bottom-12 left-0 right-0 flex justify-between px-2">
-              {hourlyData.map((d, i) => (
+              {safeHourlyData.map((d, i) => (
                 <div
                   key={i}
                   className="flex-1 text-center text-xs text-muted-foreground"
-                  style={{ maxWidth: `${100 / hourlyData.length}%` }}
+                  style={{ maxWidth: `${100 / safeHourlyData.length}%` }}
                   data-testid={`hourly-time-${i}`}
                 >
                   {d.time}
@@ -165,11 +167,11 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
 
             {/* Weather icons */}
             <div className="absolute bottom-5 left-0 right-0 flex justify-between px-2">
-              {hourlyData.map((d, i) => (
+              {safeHourlyData.map((d, i) => (
                 <div
                   key={i}
                   className="flex-1 flex justify-center items-center"
-                  style={{ maxWidth: `${100 / hourlyData.length}%` }}
+                  style={{ maxWidth: `${100 / safeHourlyData.length}%` }}
                   data-testid={`hourly-icon-${i}`}
                 >
                   {getWeatherIcon(d.condition, 18)}
@@ -179,11 +181,11 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
 
             {/* Precipitation probability bars */}
             <div className="absolute bottom-0 left-0 right-0 flex justify-between px-2 h-3">
-              {hourlyData.map((d, i) => (
+              {safeHourlyData.map((d, i) => (
                 <div
                   key={i}
                   className="flex-1 flex justify-center items-end px-0.5"
-                  style={{ maxWidth: `${100 / hourlyData.length}%` }}
+                  style={{ maxWidth: `${100 / safeHourlyData.length}%` }}
                   data-testid={`hourly-precip-${i}`}
                 >
                   {d.precipitation > 5 && (
@@ -199,14 +201,14 @@ export function HourlyForecast({ hourlyData }: HourlyForecastProps) {
 
             {/* Temperature labels at top */}
             <div className="absolute top-0 left-0 right-0 flex justify-between px-2 pb-2">
-              {hourlyData.map((d, i) => {
+              {safeHourlyData.map((d, i) => {
                 const displayTemp = convertTemperature(d.temperature, units);
                 return (
                   <div
                     key={i}
                     className="flex-1 text-center text-sm font-semibold whitespace-nowrap"
                     style={{
-                      maxWidth: `${100 / hourlyData.length}%`,
+                      maxWidth: `${100 / safeHourlyData.length}%`,
                       color: getColor(d.temperature),
                     }}
                     data-testid={`hourly-temp-${i}`}

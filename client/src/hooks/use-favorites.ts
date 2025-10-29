@@ -1,9 +1,7 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useAuth } from "./use-auth";
-import { useToast } from "@/hooks/use-toast";
+/// client/src/hooks/use-favorites.ts - VERSIÓN CON MYSQL
+import { useState, useEffect } from 'react';
 
-export interface FavoriteCity {
+export interface FavoriteLocation {
   city: string;
   country: string;
   key: string;
@@ -12,105 +10,96 @@ export interface FavoriteCity {
 }
 
 export function useFavorites() {
-  const { isAuthenticated } = useAuth();
-  const { toast } = useToast();
+  const [favorites, setFavorites] = useState<FavoriteLocation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const { data: favorites = [], isLoading } = useQuery<FavoriteCity[]>({
-    queryKey: ["/api/favorites"],
-    enabled: isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const addFavoriteMutation = useMutation({
-    mutationFn: async (city: FavoriteCity) => {
-      if (!city.lat || !city.lon) {
-        throw new Error("Coordinates required");
+  // ✅ Cargar favoritos desde MySQL (NO localStorage)
+  const loadFavorites = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/favorites');
+      
+      if (!response.ok) {
+        throw new Error('Error al cargar favoritos');
       }
-      const res = await apiRequest("POST", "/api/favorites", city);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/favorites"] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "No se pudo agregar favorito",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const removeFavoriteMutation = useMutation({
-    mutationFn: async ({ city, country }: { city: string; country: string }) => {
-      const res = await apiRequest("DELETE", `/api/favorites/${city}/${country}`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/favorites"] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "No se pudo eliminar favorito",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const isFavorite = (cityKey: string) => {
-    return favorites.some((fav) => fav.key === cityKey);
+      
+      const favoritesData = await response.json();
+      setFavorites(favoritesData);
+    } catch (err) {
+      console.error('Error loading favorites:', err);
+      setError('No se pudieron cargar los favoritos');
+      setFavorites([]); // Limpiar en caso de error
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const addFavorite = async (city: FavoriteCity) => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Inicia sesión",
-        description: "Debes iniciar sesión para guardar favoritos",
-        variant: "destructive",
-      });
-      return;
+  // Cargar favoritos cuando el componente se monta
+  useEffect(() => {
+    loadFavorites();
+  }, []);
+
+  // ✅ Agregar o quitar favorito (usa MySQL)
+  const toggleFavorite = async (location: FavoriteLocation) => {
+    try {
+      const isCurrentlyFavorite = favorites.some(fav => fav.key === location.key);
+      
+      if (isCurrentlyFavorite) {
+        // ❌ ELIMINAR de favoritos (MySQL)
+        const response = await fetch(
+          `/api/favorites/${encodeURIComponent(location.city)}/${encodeURIComponent(location.country)}`, 
+          { 
+            method: 'DELETE' 
+          }
+        );
+        
+        if (response.ok) {
+          // Actualizar estado local
+          setFavorites(prev => prev.filter(fav => fav.key !== location.key));
+        } else {
+          throw new Error('Error al eliminar favorito');
+        }
+      } else {
+        // ✅ AGREGAR a favoritos (MySQL) - CON VALORES POR DEFECTO
+        const response = await fetch('/api/favorites', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json' 
+          },
+          body: JSON.stringify({
+            city: location.city,
+            country: location.country,
+            lat: location.lat || 0,  // ✅ VALOR POR DEFECTO SI ES UNDEFINED
+            lon: location.lon || 0   // ✅ VALOR POR DEFECTO SI ES UNDEFINED
+          }),
+        });
+        
+        if (response.ok) {
+          // Actualizar estado local
+          setFavorites(prev => [...prev, location]);
+        } else {
+          throw new Error('Error al agregar favorito');
+        }
+      }
+    } catch (err) {
+      console.error('Error toggling favorite:', err);
+      setError('Error al actualizar favoritos');
     }
-    
-    if (isFavorite(city.key)) {
-      return;
-    }
-    
-    await addFavoriteMutation.mutateAsync(city);
   };
 
-  const removeFavorite = async (cityKey: string) => {
-    if (!isAuthenticated) {
-      return;
-    }
-    
-    const favorite = favorites.find((fav) => fav.key === cityKey);
-    if (!favorite) {
-      return;
-    }
-    
-    await removeFavoriteMutation.mutateAsync({ 
-      city: favorite.city, 
-      country: favorite.country 
-    });
-  };
-
-  const toggleFavorite = async (city: FavoriteCity) => {
-    if (isFavorite(city.key)) {
-      await removeFavorite(city.key);
-    } else {
-      await addFavorite(city);
-    }
+  // ✅ Verificar si una ciudad es favorita
+  const isFavorite = (key: string) => {
+    return favorites.some(fav => fav.key === key);
   };
 
   return {
     favorites,
-    isLoading,
-    addFavorite,
-    removeFavorite,
-    isFavorite,
+    loading,
+    error,
     toggleFavorite,
-    isAdding: addFavoriteMutation.isPending,
-    isRemoving: removeFavoriteMutation.isPending,
+    isFavorite,
+    refreshFavorites: loadFavorites, // Para recargar manualmente
   };
 }

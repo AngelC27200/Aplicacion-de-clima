@@ -2,7 +2,7 @@ export const translations = {
   es: {
     // Header
     appName: "iWeather",
-    login: "Login",
+    login: "Iniciar Sesión",
     logout: "Cerrar Sesión",
     searchCity: "Buscar ciudad...",
     myLocation: "Usar mi ubicación",
@@ -24,6 +24,8 @@ export const translations = {
     
     // Daily Forecast
     dailyForecast: "Pronóstico de 15 días",
+    today: "Hoy",
+    tomorrow: "Mañana",
     
     // Weather Info
     uvIndex: "Índice UV",
@@ -48,9 +50,9 @@ export const translations = {
     saturday: "Sáb",
     sunday: "Dom",
     
-    // Weather conditions
+    // Weather conditions - ✅ CORREGIDO CON GUÍÓN BAJO
     clear: "Despejado",
-    partlyCloudy: "Parcialmente nublado",
+    partly_cloudy: "Parcialmente nublado",
     cloudy: "Nublado",
     rainy: "Lluvioso",
     snowy: "Nevando",
@@ -179,6 +181,8 @@ export const translations = {
     
     // Daily Forecast
     dailyForecast: "15-Day Forecast",
+    today: "Today",
+    tomorrow: "Tomorrow",
     
     // Weather Info
     uvIndex: "UV Index",
@@ -203,9 +207,9 @@ export const translations = {
     saturday: "Sat",
     sunday: "Sun",
     
-    // Weather conditions
+    // Weather conditions - ✅ CORREGIDO CON GUÍÓN BAJO
     clear: "Clear",
-    partlyCloudy: "Partly cloudy",
+    partly_cloudy: "Partly cloudy",
     cloudy: "Cloudy",
     rainy: "Rainy",
     snowy: "Snowy",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mysqlTable, serial, varchar, text, datetime, boolean, decimal, json, index, uniqueIndex, int } from "drizzle-orm/mysql-core";
+import { mysqlTable, int, varchar, text, datetime, boolean, decimal, json, index, uniqueIndex } from "drizzle-orm/mysql-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
@@ -81,7 +81,7 @@ export type CitySearch = z.infer<typeof citySearchSchema>;
 
 // USUARIO table
 export const usuarios = mysqlTable("usuarios", {
-  id: serial("id").primaryKey(),
+  id: int("id").primaryKey().autoincrement(), // CAMBIADO: serial → int
   email: varchar("email", { length: 255 }).notNull().unique(),
   contrasenaHash: varchar("contrasena_hash", { length: 255 }).notNull(),
   nombre: varchar("nombre", { length: 100 }),
@@ -99,7 +99,7 @@ export const usuarios = mysqlTable("usuarios", {
 
 // UBICACION_FAVORITA table
 export const ubicacionesFavoritas = mysqlTable("ubicaciones_favoritas", {
-  id: serial("id").primaryKey(),
+  id: int("id").primaryKey().autoincrement(), // CAMBIADO: serial → int
   usuarioId: int("usuario_id").notNull().references(() => usuarios.id, { onDelete: "cascade" }),
   ciudad: varchar("ciudad", { length: 255 }).notNull(),
   pais: varchar("pais", { length: 10 }).notNull(),
@@ -114,7 +114,7 @@ export const ubicacionesFavoritas = mysqlTable("ubicaciones_favoritas", {
 
 // CONSULTA_CLIMA table
 export const consultasClima = mysqlTable("consultas_clima", {
-  id: serial("id").primaryKey(),
+  id: int("id").primaryKey().autoincrement(), // CAMBIADO: serial → int
   usuarioId: int("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
   latitud: decimal("latitud", { precision: 10, scale: 7 }).notNull(),
   longitud: decimal("longitud", { precision: 10, scale: 7 }).notNull(),

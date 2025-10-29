@@ -1,4 +1,5 @@
-import { db, schema } from "./db";
+import { db } from "./db/index.js";
+import * as schema from "../shared/schema.js";
 import { eq, and, desc } from "drizzle-orm";
 import type { 
   Usuario, 
@@ -7,7 +8,7 @@ import type {
   InsertUbicacionFavorita,
   ConsultaClima,
   InsertConsultaClima 
-} from "@shared/schema";
+} from "../shared/schema.js";
 
 export interface IStorage {
   // Usuario methods
@@ -41,10 +42,9 @@ export class MySQLStorage implements IStorage {
       throw new Error("Database not connected");
     }
     
-    const result: any = await db.insert(schema.usuarios).values(usuario);
-    const insertId = result.insertId;
+    // ✅ CORREGIDO: Drizzle devuelve el objeto directamente
+    const [newUser] = await db.insert(schema.usuarios).values(usuario);
     
-    const newUser = await this.getUsuarioById(Number(insertId));
     if (!newUser) {
       throw new Error("Failed to create user");
     }
@@ -113,19 +113,16 @@ export class MySQLStorage implements IStorage {
       throw new Error("Database not connected");
     }
     
-    const result: any = await db
+    // ✅ CORREGIDO: Drizzle devuelve el objeto directamente
+    const [newFavorito] = await db
       .insert(schema.ubicacionesFavoritas)
       .values(favorito);
     
-    const insertId = result.insertId;
+    if (!newFavorito) {
+      throw new Error("Failed to add favorite");
+    }
     
-    const newFavorito = await db
-      .select()
-      .from(schema.ubicacionesFavoritas)
-      .where(eq(schema.ubicacionesFavoritas.id, Number(insertId)))
-      .limit(1);
-    
-    return newFavorito[0];
+    return newFavorito;
   }
 
   async removeFavorito(usuarioId: number, ciudad: string, pais: string): Promise<void> {

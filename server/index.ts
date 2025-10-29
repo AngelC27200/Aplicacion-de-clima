@@ -1,100 +1,74 @@
-import express, { type Request, Response, NextFunction } from "express";
-import session from "express-session";
-import MySQLStore from "express-mysql-session";
-import mysql from "mysql2/promise";
-import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
+import express from 'express';
+import session from 'express-session';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { testConnection, db } from './db/index';
+import { registerRoutes } from './routes';
+
+dotenv.config({ path: '.env' });
 
 const app = express();
+const PORT = process.env.PORT || 8081;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
 
-// Session configuration
-const MySQLSessionStore = MySQLStore(session);
-const sessionConfig: session.SessionOptions = {
-  secret: process.env.SESSION_SECRET || "iweather-secret-key-change-in-production",
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-  },
-};
-
-// Use MySQL session store if DATABASE_URL is available
-if (process.env.DATABASE_URL) {
-  const connection = mysql.createPool(process.env.DATABASE_URL);
-  
-  sessionConfig.store = new MySQLSessionStore({}, connection);
-  
-  log("✓ Using MySQL session store");
-} else {
-  log("ℹ Using memory session store (sessions will be lost on restart)");
-}
-
-app.use(session(sessionConfig));
-
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
+// ✅ SESIONES EN MEMORIA (FUNCIONA SIEMPRE)
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'clave_secreta_muy_segura_para_desarrollo',
+    resave: false,
+    saveUninitialized: true, // ✅ true para desarrollo
+    cookie: { 
+      secure: false, // false en desarrollo
+      maxAge: 24 * 60 * 60 * 1000 // 24 horas
     }
-  });
+    // ✅ SIN store - usa MemoryStore por defecto
+  })
+);
 
-  next();
+// Servir archivos estáticos
+app.use(express.static(path.join(__dirname, '../dist')));
+
+// ✅ REGISTRAR RUTAS
+registerRoutes(app);
+
+// Ruta catch-all para SPA
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../dist/index.html'));
 });
 
+// Iniciar servidor
 (async () => {
-  const server = await registerRoutes(app);
-
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-    throw err;
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
+  try {
+    const dbConnected = await testConnection();
+    if (dbConnected) {
+      console.log('✅ Conexión a MySQL establecida correctamente');
+      console.log('🗄️  Base de datos: iWeather');
+      
+      app.listen(PORT, () => {
+        console.log('🚀 ======================================');
+        console.log('🚀 Servidor corriendo en http://localhost:' + PORT);
+        console.log('🚀 ======================================');
+        console.log('📊 Estado de la aplicación:');
+        console.log('   ✅ MySQL conectado para usuarios y favoritos');
+        console.log('   💡 Sesiones en memoria (para desarrollo)');
+        console.log('   🌡️  APIs de clima funcionando');
+        console.log('   🔐 Sistema de autenticación listo');
+        console.log('   ⭐ Favoritos guardándose en MySQL');
+      });
+    } else {
+      throw new Error('No se pudo conectar a MySQL');
+    }
+  } catch (error) {
+    console.error('❌ Error iniciando servidor:', error);
+    console.log('💡 Solución:');
+    console.log('   1. Asegúrate que MySQL esté corriendo');
+    console.log('   2. Verifica las credenciales en .env');
+    console.log('   3. Ejecuta el script de tablas en MySQL Workbench');
+    process.exit(1);
   }
-
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-  });
 })();
